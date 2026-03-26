@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TKF — Taser Knife Fighting</title>
+  <meta name="description" content="Taser Knife Fighting (TKF) — competitive electric blade tag. Fencing meets paintball. Step into the circle. Events in San Francisco at Frontier Tower."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <span class="logo-tkf">TKF</span>
+      <span class="logo-slash">/</span>
+      <span class="logo-sub">TASER KNIFE FIGHTING</span>
+    </a>
+    <div class="nav-links">
+      <a href="#about">The Sport</a>
+      <a href="#events">Events</a>
+      <a href="#rules">Rules</a>
+      <a href="#equipment">Equipment</a>
+      <a href="#leaderboard">Standings</a>
+      <a href="#register" class="btn-nav">ENTER THE CIRCLE</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#about">The Sport</a>
+    <a href="#events">Events</a>
+    <a href="#rules">Rules</a>
+    <a href="#equipment">Equipment</a>
+    <a href="#leaderboard">Standings</a>
+    <a href="#register">Enter the Circle</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="lightning-canvas"></canvas>
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="bolt">⚡</span> SEASON 01 — SAN FRANCISCO</div>
+    <h1>TASER<br/><span class="title-knife">KNIFE</span><br/>FIGHTING</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-tagline">Electric blade tag. Fencing meets paintball.<br/>Step into the circle. Leave with your dignity — or don't.</p>
+    <div class="hero-cta">
+      <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-primary">NEXT EVENT →</a>
+      <a href="#about" class="btn-ghost">WHAT IS THIS</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">Events Run</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-num">01</div><div class="stat-label">Season</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-num">1v1</div><div class="stat-label">Format</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-num">SF</div><div class="stat-label">Frontier Tower</div></div>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator">
+    <div class="scroll-text">SCROLL</div>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>⚡ NEXT EVENT: APRIL 9 — FRONTIER TOWER</span>
+    <span>▸ OPEN RING 6:30PM → TOURNAMENT 7:30PM</span>
+    <span>⚡ SEASON 01 UNDERWAY</span>
+    <span>▸ CLOSE-FITTING CLOTHING REQUIRED</span>
+    <span>⚡ LIMITED SPOTS — SIGN UP FIRST COME FIRST SERVED</span>
+    <span>▸ FENCING MEETS PAINTBALL</span>
+    <span>⚡ NO REAL BLADES. NO REAL INJURIES. ALL REAL ADRENALINE.</span>
+    <span>▸ NEXT EVENT: APRIL 9 — FRONTIER TOWER</span>
+    <span>⚡ OPEN RING 6:30PM → TOURNAMENT 7:30PM</span>
+    <span>▸ SEASON 01 UNDERWAY</span>
+    <span>⚡ CLOSE-FITTING CLOTHING REQUIRED</span>
+    <span>▸ LIMITED SPOTS — SIGN UP FIRST COME FIRST SERVED</span>
+    <span>⚡ FENCING MEETS PAINTBALL</span>
+    <span>▸ NO REAL BLADES. NO REAL INJURIES. ALL REAL ADRENALINE.</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="section-label">// THE SPORT</div>
+        <h2>CLOSE COMBAT.<br/>ELECTRIC CONSEQUENCE.</h2>
+        <p class="lead">TKF is a competitive 1v1 electric blade tag sport. Two fighters. One circle. Blunt, non-incapacitating shock blades. Points scored by tagging valid zones on your opponent.</p>
+        <p>Think of taser knives as close-combat paintball — enough consequence to tap into primal embodiment and presence, but held in a safe and structured container. No real blades. No real shocks. All real strategy.</p>
+        <p>The sport prioritizes <strong>precision, agility, timing, strategy, and style</strong> over brute force or wild flailing. It's intentionally rebellious. It's a scuffle with rules. A fracas with a referee.</p>
+        <div class="about-pillars">
+          <div class="pillar">
+            <div class="pillar-icon">⚡</div>
+            <h4>PRECISION</h4>
+            <p>Tag the right zone. Limb, body, or ring-out. Every contact is scored.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🎯</div>
+            <h4>STRATEGY</h4>
+            <p>Study your opponent. Control the circle. Force the mistake.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🔥</div>
+            <h4>STYLE</h4>
+            <p>Themed gear and fighter monikers encouraged. Arrive as a character.</p>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual">
+        <div class="circle-diagram">
+          <div class="circle-ring outer-ring">
+            <span class="ring-label">SAFE ZONE</span>
+          </div>
+          <div class="circle-ring inner-ring">
+            <span class="ring-label">THE CIRCLE</span>
+          </div>
+          <div class="fighter fighter-a">FIGHTER A</div>
+          <div class="fighter fighter-b">FIGHTER B</div>
+          <div class="center-dot"></div>
+          <div class="zone-label zone-1">3 PTS<br/><small>BODY</small></div>
+          <div class="zone-label zone-2">1 PT<br/><small>LIMB</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="container">
+    <div class="section-label">// UPCOMING EVENTS</div>
+    <h2>SEASON 01<br/>SCHEDULE</h2>
+    <div class="events-grid">
+
+      <div class="event-card event-past">
+        <div class="event-status">COMPLETED</div>
+        <div class="event-number">001</div>
+        <div class="event-date">MAR 16, 2026</div>
+        <div class="event-name">TKF CLUB NIGHT #001</div>
+        <div class="event-venue">Frontier Tower · San Francisco</div>
+        <div class="event-desc">Inaugural night. Open ring + first official bracket. The circle was drawn. The sport was born.</div>
+        <div class="event-format">
+          <span>6:30P Open Ring</span>
+          <span>7:30P Tournament</span>
+        </div>
+      </div>
+
+      <div class="event-card event-next">
+        <div class="event-status pulse-status">NEXT UP</div>
+        <div class="event-number">002</div>
+        <div class="event-date">APR 9, 2026</div>
+        <div class="event-name">TKF CLUB NIGHT #002</div>
+        <div class="event-venue">Frontier Tower · San Francisco</div>
+        <div class="event-desc">Season 01 continues. New challengers welcome. Bring your moniker. Earn your place in the bracket. First come first served for tournament spots.</div>
+        <div class="event-format">
+          <span>6:30P Open Ring</span>
+          <span>7:30P Tournament</span>
+        </div>
+        <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-event">REGISTER NOW ⚡</a>
+      </div>
+
+      <div class="event-card event-upcoming">
+        <div class="event-status">UPCOMING</div>
+        <div class="event-number">003</div>
+        <div class="event-date">APR 25, 2026</div>
+        <div class="event-name">TKF CLUB NIGHT #003</div>
+        <div class="event-venue">Frontier Tower · San Francisco</div>
+        <div class="event-desc">The circuit builds. Season standings take shape. Who survives the bracket to claim the early Season 01 lead?</div>
+        <div class="event-format">
+          <span>6:30P Open Ring</span>
+          <span>7:30P Tournament</span>
+        </div>
+        <a href="#register" class="btn-event btn-event-ghost">NOTIFY ME</a>
+      </div>
+
+    </div>
+    <div class="event-cta-bar">
+      <p>Interested in hosting a private TKF event or tournament?</p>
+      <a href="#register" class="btn-ghost">GET IN TOUCH →</a>
+    </div>
+  </div>
+</section>
+
+<!-- RULES -->
+<section id="rules">
+  <div class="container">
+    <div class="section-label">// THE RULEBOOK</div>
+    <h2>KNOW THE<br/>CODE.</h2>
+    <div class="rules-layout">
+
+      <div class="rules-scoring">
+        <h3>SCORING ZONES</h3>
+        <div class="score-table">
+          <div class="score-row score-header">
+            <span>ZONE</span><span>ACTION</span><span>PTS</span>
+          </div>
+          <div class="score-row">
+            <span class="zone-tag zone-body">BODY</span>
+            <span>Valid tag on torso / outer body</span>
+            <span class="pts">3</span>
+          </div>
+          <div class="score-row">
+            <span class="zone-tag zone-limb">LIMB</span>
+            <span>Valid tag on arm or leg</span>
+            <span class="pts">1</span>
+          </div>
+          <div class="score-row">
+            <span class="zone-tag zone-ring">RING-OUT</span>
+            <span>Force opponent outside the circle</span>
+            <span class="pts">1</span>
+          </div>
+          <div class="score-row">
+            <span class="zone-tag zone-yield">YIELD</span>
+            <span>Opponent voluntary concession</span>
+            <span class="pts">1</span>
+          </div>
+          <div class="score-row score-dq">
+            <span class="zone-tag zone-dq">HEAD</span>
+            <span>Contact with head or neck</span>
+            <span class="pts dq-text">DQ ✕</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-format">
+        <h3>MATCH FORMAT</h3>
+        <div class="format-grid">
+          <div class="format-item">
+            <div class="format-label">FIGHT</div>
+            <div class="format-val">Single exchange — scores 1–3 pts</div>
+          </div>
+          <div class="format-item">
+            <div class="format-label">ROUND</div>
+            <div class="format-val">First to 3 points wins the round</div>
+          </div>
+          <div class="format-item">
+            <div class="format-label">MATCH</div>
+            <div class="format-val">Best of 3 rounds</div>
+          </div>
+          <div class="format-item">
+            <div class="format-label">DURATION</div>
+            <div class="format-val">3 rounds × 3 minutes max</div>
+          </div>
+          <div class="format-item">
+            <div class="format-label">BOUNDARY</div>
+            <div class="format-val">Full step outside circle = 1 pt to opponent</div>
+          </div>
+          <div class="format-item">
+            <div class="format-label">RESET</div>
+            <div class="format-val">Return to center after each scored point</div>
+          </div>
+        </div>
+        <h3>MANDATORY SALUTE</h3>
+        <p class="rules-note">Every match begins with a formal blade check and salute. Acknowledge valid hits. The ref's word is final. No exceptions. No crying.</p>
+      </div>
+
+      <div class="rules-dqs">
+        <h3>INSTANT DISQUALIFICATION</h3>
+        <ul class="dq-list">
+          <li><span class="dq-icon">✕</span> Head or neck contact</li>
+          <li><span class="dq-icon">✕</span> Strikes to groin or spine</li>
+          <li><span class="dq-icon">✕</span> Punching, kicking, or grappling</li>
+          <li><span class="dq-icon">✕</span> Excessive force or intent to harm</li>
+          <li><span class="dq-icon">✕</span> Equipment tampering</li>
+          <li><span class="dq-icon">✕</span> Tasing the referee</li>
+        </ul>
+        <h3>MINOR FOULS</h3>
+        <p class="rules-note">Warning → Point Deduction → DQ. Includes accidental tripping, shielding zones with non-regulation gear, and unsportsmanlike conduct.</p>
+        <div class="spirit-box">
+          <div class="spirit-label">THE SPIRIT OF TKF</div>
+          <p>"TKF blends ritualized tag, fencing, and performance combat. It is structured, safe, competitive, and intentionally rebellious."</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPMENT -->
+<section id="equipment">
+  <div class="container">
+    <div class="section-label">// EQUIPMENT</div>
+    <h2>THE BLADE.<br/>THE KIT.</h2>
+    <div class="equipment-grid">
+
+      <div class="equip-card equip-hero">
+        <div class="equip-icon">⚡</div>
+        <h3>THE ELECTRIC BLADE</h3>
+        <div class="equip-badge">PROVIDED</div>
+        <p>Non-sharp training prop with soft polymer edge. Integrated low-voltage contact detection. Delivers a brief, localized sensation on valid contact — enough to register the hit. Not enough to drop you.</p>
+        <ul class="equip-specs">
+          <li>Blunt polymer edge — no cuts, no punctures</li>
+          <li>Low-voltage sensor — non-incapacitating</li>
+          <li>Tactile feedback on valid contact</li>
+          <li>Balanced for one-handed dueling</li>
+        </ul>
+        <div class="equip-note">All blades provided by TKF. Do not bring your own.</div>
+      </div>
+
+      <div class="equip-card">
+        <div class="equip-icon">🥽</div>
+        <h3>EYE PROTECTION</h3>
+        <div class="equip-badge equip-badge-provided">PROVIDED</div>
+        <p>Impact-rated face mask or goggles. TKF provides certified eye protection for all participants.</p>
+        <ul class="equip-specs">
+          <li>Paintball-grade impact resistance</li>
+          <li>Full side coverage</li>
+          <li>Anti-fog lens</li>
+        </ul>
+      </div>
+
+      <div class="equip-card">
+        <div class="equip-icon">🥊</div>
+        <h3>GLOVES</h3>
+        <div class="equip-badge equip-badge-provided">PROVIDED</div>
+        <p>Approved tactical or motorcycle gloves. Reinforced knuckle and wrist protection. Knife gloves available for advanced fighters.</p>
+        <ul class="equip-specs">
+          <li>Reinforced tactical design</li>
+          <li>Maintains blade grip</li>
+          <li>Optional buckler for shield play</li>
+        </ul>
+      </div>
+
+      <div class="equip-card equip-bring">
+        <div class="equip-icon">👕</div>
+        <h3>WHAT TO WEAR</h3>
+        <div class="equip-badge equip-badge-bring">YOU BRING</div>
+        <p>Dress for movement and contact. Natural fibers are preferred for conductivity reasons.</p>
+        <ul class="equip-specs">
+          <li>✓ Close-fitting clothing</li>
+          <li>✓ Natural fibers (cotton, linen)</li>
+          <li>✓ Closed-toed shoes</li>
+          <li>✓ Short sleeves for limb visibility</li>
+          <li>✗ Open-toed shoes</li>
+          <li>✗ Baggy or oversized garments</li>
+          <li>✗ Anything blocking target zones</li>
+        </ul>
+      </div>
+
+      <div class="equip-card">
+        <div class="equip-icon">🛡️</div>
+        <h3>OPTIONAL GEAR</h3>
+        <p>Advance your setup with personal gear. Monikers, custom blade wraps, and themed loadouts are part of the culture.</p>
+        <ul class="equip-specs">
+          <li>Buckler / forearm shield</li>
+          <li>Mouth guard</li>
+          <li>Body padding</li>
+          <li>Fighter moniker patch or tape</li>
+        </ul>
+        <div class="equip-note">Themed gear and fighter monikers are strongly encouraged. Arrive as a character.</div>
+      </div>
+
+      <div class="equip-card equip-safety">
+        <div class="equip-icon">🏥</div>
+        <h3>SAFETY PROTOCOL</h3>
+        <p>TKF events maintain full safety compliance at all times.</p>
+        <ul class="equip-specs">
+          <li>AED on-site at all events</li>
+          <li>Designated Safety Officer per event</li>
+          <li>Signed liability waiver required</li>
+          <li>Certified referee in-ring</li>
+          <li>Emergency protocols in place</li>
+        </ul>
+        <div class="equip-note">Safety is non-negotiable. The sport is rebellious. The safety standards are not.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="container">
+    <div class="section-label">// SEASON 01 STANDINGS</div>
+    <h2>THE BRACKET.</h2>
+    <div class="leaderboard-container">
+      <div class="leaderboard-header">
+        <div class="lb-tabs">
+          <button class="lb-tab active">OVERALL</button>
+          <button class="lb-tab">EVENT 001</button>
+          <button class="lb-tab">EVENT 002</button>
+        </div>
+        <div class="lb-season">SEASON 01 · 2026</div>
+      </div>
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>POS</th>
+            <th>FIGHTER</th>
+            <th>CLASS</th>
+            <th>W</th>
+            <th>L</th>
+            <th>TAGS</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="lb-row rank-1">
+            <td><span class="rank">01</span></td>
+            <td><span class="fighter-name">— <span class="lb-tbd">TOURNAMENT RESULTS PENDING</span></span></td>
+            <td><span class="class-tag">AMATEUR</span></td>
+            <td>—</td><td>—</td><td>—</td>
+            <td class="pts-col">—</td>
+          </tr>
+          <tr class="lb-row rank-2">
+            <td><span class="rank">02</span></td>
+            <td><span class="fighter-name">—</span></td>
+            <td><span class="class-tag">AMATEUR</span></td>
+            <td>—</td><td>—</td><td>—</td>
+            <td class="pts-col">—</td>
+          </tr>
+          <tr class="lb-row rank-3">
+            <td><span class="rank">03</span></td>
+            <td><span class="fighter-name">—</span></td>
+            <td><span class="class-tag">AMATEUR</span></td>
+            <td>—</td><td>—</td><td>—</td>
+            <td class="pts-col">—</td>
+          </tr>
+          <tr class="lb-row">
+            <td colspan="7" class="lb-empty">Step into the circle at Event 002 on Apr 9 to claim your spot on the board.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="lb-cta">
+        <p>Season 01 standings update after each event.</p>
+        <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-primary">COMPETE APR 9 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITION CLASSES -->
+<section id="classes">
+  <div class="container">
+    <div class="section-label">// COMPETITION CLASSES</div>
+    <h2>FIND YOUR<br/>TIER.</h2>
+    <div class="classes-grid">
+      <div class="class-card class-amateur">
+        <div class="class-badge">OPEN</div>
+        <h3>AMATEUR</h3>
+        <p>Open to all. First-timers welcome. Come to Club Night open ring, get your first fights in, earn your place in the bracket. No experience required.</p>
+        <ul>
+          <li>Walk-in eligible</li>
+          <li>FCFS tournament spots</li>
+          <li>All weight divisions</li>
+          <li>Best path in: Club Night open ring</li>
+        </ul>
+      </div>
+      <div class="class-card class-pro">
+        <div class="class-badge class-badge-pro">COMPETITIVE</div>
+        <h3>PROFESSIONAL</h3>
+        <p>For fighters who've logged time in the circle. Invitation or qualification through Amateur tier. Structured bracket, season point accumulation, ranked standings.</p>
+        <ul>
+          <li>Qualifying through Amateur bracket</li>
+          <li>Season point tracking</li>
+          <li>Title fights (Season finale)</li>
+          <li>Custom moniker + profile</li>
+        </ul>
+      </div>
+      <div class="class-card class-exhibition">
+        <div class="class-badge class-badge-ex">SPECIAL</div>
+        <h3>EXHIBITION</h3>
+        <p>Themed bouts, cross-class challenge matches, and special format events. Speed (sudden death), Tactical (extended rounds), Team (coming). Watch this space.</p>
+        <ul>
+          <li>Speed Format — sudden death</li>
+          <li>Tactical Format — extended rounds</li>
+          <li>Team TKF — coming Season 02</li>
+          <li>Invitation only</li>
+        </ul>
+      </div>
+      <div class="class-card class-weight">
+        <h3>WEIGHT DIVISIONS</h3>
+        <div class="weight-grid">
+          <div class="weight-item">
+            <div class="weight-name">LIGHTWEIGHT</div>
+            <div class="weight-range">Under 150 lbs</div>
+          </div>
+          <div class="weight-item">
+            <div class="weight-name">MIDDLEWEIGHT</div>
+            <div class="weight-range">150–200 lbs</div>
+          </div>
+          <div class="weight-item">
+            <div class="weight-name">HEAVYWEIGHT</div>
+            <div class="weight-range">200+ lbs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="container">
+    <div class="reg-inner">
+      <div class="section-label">// JOIN THE CIRCUIT</div>
+      <h2>STEP INTO<br/>THE CIRCLE.</h2>
+      <p class="reg-desc">Get on the list for upcoming events, tournament notifications, and TKF news. First come first served for tournament spots — early signup is your edge.</p>
+      <div class="reg-grid">
+        <div class="reg-event-cta">
+          <div class="reg-event-label">NEXT EVENT</div>
+          <div class="reg-event-date">APRIL 9, 2026</div>
+          <div class="reg-event-name">TKF CLUB NIGHT #002</div>
+          <div class="reg-event-venue">Frontier Tower · San Francisco</div>
+          <div class="reg-event-detail">Open Ring: 6:30PM · Tournament: 7:30PM</div>
+          <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-primary btn-large">REGISTER ON LUMA ⚡</a>
+        </div>
+        <div class="reg-form-wrap">
+          <h3>GET NOTIFIED</h3>
+          <form name="tkf-notify" netlify class="reg-form">
+            <input type="hidden" name="form-name" value="tkf-notify"/>
+            <input type="text" name="name" placeholder="Fighter Name / Moniker" required/>
+            <input type="email" name="email" placeholder="Email Address" required/>
+            <select name="class">
+              <option value="" disabled selected>Competition class...</option>
+              <option>Amateur — First time, come test it out</option>
+              <option>Competitive — I've done this, I want a bracket</option>
+              <option>Exhibition — Show me the weird formats</option>
+              <option>Just here to watch</option>
+            </select>
+            <select name="division">
+              <option value="" disabled selected>Weight division...</option>
+              <option>Lightweight (under 150 lbs)</option>
+              <option>Middleweight (150–200 lbs)</option>
+              <option>Heavyweight (200+ lbs)</option>
+            </select>
+            <textarea name="moniker" placeholder="What's your fighter moniker? (Optional — but recommended)" rows="2"></textarea>
+            <button type="submit" class="btn-primary">JOIN THE CIRCUIT</button>
+          </form>
+        </div>
+      </div>
+      <div class="venue-block">
+        <div class="venue-label">// VENUE</div>
+        <div class="venue-name">FRONTIER TOWER</div>
+        <div class="venue-desc">A 16-floor self-governed vertical village in San Francisco — hub for frontier technologies and creative arts. AI, biotech, robotics, makerspace, and arts all under one roof. TKF holds its circle here.</div>
+        <a href="https://frontiertower.io/" target="_blank" class="btn-ghost-sm">FRONTIERTOWER.IO →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">TKF</div>
+        <p>Taser Knife Fighting<br/>Electric blade tag sport.<br/>San Francisco · Season 01 · 2026</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>THE SPORT</h5>
+          <a href="#about">What Is TKF</a>
+          <a href="#rules">Rulebook</a>
+          <a href="#equipment">Equipment</a>
+          <a href="#classes">Competition Classes</a>
+        </div>
+        <div class="footer-col">
+          <h5>COMPETE</h5>
+          <a href="#events">Upcoming Events</a>
+          <a href="#leaderboard">Season Standings</a>
+          <a href="https://luma.com/taser-knife-practice1" target="_blank">Register Apr 9</a>
+          <a href="#register">Get Notified</a>
+        </div>
+        <div class="footer-col">
+          <h5>VENUE</h5>
+          <a href="https://frontiertower.io/" target="_blank">Frontier Tower</a>
+          <a href="https://frontiertower.io/apply" target="_blank">Apply for Citizenship</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TKF — Taser Knife Fighting</span>
+      <span>No real blades. No real injuries. All real adrenaline.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
