@@ -123,6 +123,8 @@ a { text-decoration: none; color: inherit; }
   color: var(--gray-lt); transition: color 0.15s;
 }
 .nav-links a:hover { color: var(--electric); }
+.nav-links a.active { color: var(--electric); }
+.mobile-menu a.active { color: var(--electric); }
 
 .hamburger {
   display: none; flex-direction: column; gap: 5px;
@@ -152,6 +154,8 @@ section h2 {
   margin-bottom: 48px;
 }
 section { padding: 100px 0; }
+body.subpage { padding-top: 64px; }
+body.subpage section:first-of-type { padding-top: 80px; }
 section:nth-child(odd) { background: var(--black); }
 section:nth-child(even) { background: var(--dark); }
 #events { background: var(--dark); }

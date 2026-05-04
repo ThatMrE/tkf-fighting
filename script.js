@@ -1,87 +1,93 @@
 // ─── LIGHTNING CANVAS ───
 const canvas = document.getElementById('lightning-canvas');
-const ctx = canvas.getContext('2d');
+if (canvas) {
+  const ctx = canvas.getContext('2d');
 
-function resizeCanvas() {
-  canvas.width = canvas.offsetWidth;
-  canvas.height = canvas.offsetHeight;
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-
-function lightning(x1, y1, x2, y2, roughness, depth) {
-  if (depth === 0) {
-    ctx.lineTo(x2, y2);
-    return;
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
   }
-  const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * roughness;
-  const my = (y1 + y2) / 2 + (Math.random() - 0.5) * roughness;
-  lightning(x1, y1, mx, my, roughness / 2, depth - 1);
-  lightning(mx, my, x2, y2, roughness / 2, depth - 1);
-}
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
 
-function drawBolt() {
-  const W = canvas.width, H = canvas.height;
-  const x1 = Math.random() * W;
-  const x2 = x1 + (Math.random() - 0.5) * 300;
-  ctx.beginPath();
-  ctx.moveTo(x1, 0);
-  lightning(x1, 0, x2, H * (0.3 + Math.random() * 0.5), 120, 7);
+  function lightning(x1, y1, x2, y2, roughness, depth) {
+    if (depth === 0) {
+      ctx.lineTo(x2, y2);
+      return;
+    }
+    const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * roughness;
+    const my = (y1 + y2) / 2 + (Math.random() - 0.5) * roughness;
+    lightning(x1, y1, mx, my, roughness / 2, depth - 1);
+    lightning(mx, my, x2, y2, roughness / 2, depth - 1);
+  }
 
-  const alpha = 0.03 + Math.random() * 0.07;
-  ctx.strokeStyle = `rgba(245, 197, 24, ${alpha})`;
-  ctx.lineWidth = 0.8 + Math.random() * 0.8;
-  ctx.stroke();
-
-  // Branch
-  if (Math.random() > 0.5) {
-    const bx = x1 + (Math.random() - 0.5) * 200;
+  function drawBolt() {
+    const W = canvas.width, H = canvas.height;
+    const x1 = Math.random() * W;
+    const x2 = x1 + (Math.random() - 0.5) * 300;
     ctx.beginPath();
-    ctx.moveTo(x2, H * 0.3);
-    lightning(x2, H * 0.3, bx, H * (0.5 + Math.random() * 0.3), 60, 5);
-    ctx.strokeStyle = `rgba(245, 197, 24, ${alpha * 0.5})`;
-    ctx.lineWidth = 0.4;
+    ctx.moveTo(x1, 0);
+    lightning(x1, 0, x2, H * (0.3 + Math.random() * 0.5), 120, 7);
+
+    const alpha = 0.03 + Math.random() * 0.07;
+    ctx.strokeStyle = `rgba(245, 197, 24, ${alpha})`;
+    ctx.lineWidth = 0.8 + Math.random() * 0.8;
     ctx.stroke();
-  }
-}
 
-let boltTimer = 0;
-function animateLightning() {
-  // Slowly fade existing bolts
-  ctx.fillStyle = 'rgba(10, 10, 10, 0.012)';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  boltTimer++;
-  if (boltTimer % 40 === 0) {
-    drawBolt();
-    if (Math.random() > 0.6) drawBolt();
+    if (Math.random() > 0.5) {
+      const bx = x1 + (Math.random() - 0.5) * 200;
+      ctx.beginPath();
+      ctx.moveTo(x2, H * 0.3);
+      lightning(x2, H * 0.3, bx, H * (0.5 + Math.random() * 0.3), 60, 5);
+      ctx.strokeStyle = `rgba(245, 197, 24, ${alpha * 0.5})`;
+      ctx.lineWidth = 0.4;
+      ctx.stroke();
+    }
   }
-  requestAnimationFrame(animateLightning);
+
+  let boltTimer = 0;
+  function animateLightning() {
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.012)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    boltTimer++;
+    if (boltTimer % 40 === 0) {
+      drawBolt();
+      if (Math.random() > 0.6) drawBolt();
+    }
+    requestAnimationFrame(animateLightning);
+  }
+  animateLightning();
 }
-animateLightning();
 
 // ─── NAV SCROLL ───
 const nav = document.getElementById('nav');
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 80) {
-    nav.style.background = 'rgba(10,10,10,0.98)';
-  } else {
-    nav.style.background = 'rgba(10,10,10,0.92)';
-  }
-});
+if (nav) {
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      nav.style.background = 'rgba(10,10,10,0.98)';
+    } else {
+      nav.style.background = 'rgba(10,10,10,0.92)';
+    }
+  });
+}
 
 // ─── HAMBURGER ───
-document.getElementById('hamburger').addEventListener('click', () => {
-  document.getElementById('mobile-menu').classList.toggle('open');
-});
-document.querySelectorAll('#mobile-menu a').forEach(a =>
-  a.addEventListener('click', () => document.getElementById('mobile-menu').classList.remove('open'))
-);
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+if (hamburger && mobileMenu) {
+  hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+  mobileMenu.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => mobileMenu.classList.remove('open'))
+  );
+}
 
-// ─── SMOOTH SCROLL WITH NAV OFFSET ───
+// ─── SMOOTH SCROLL WITH NAV OFFSET (for any in-page anchors) ───
 document.querySelectorAll('a[href^="#"]').forEach(a => {
   a.addEventListener('click', e => {
-    const target = document.querySelector(a.getAttribute('href'));
+    const href = a.getAttribute('href');
+    if (href === '#' || href.length < 2) return;
+    const target = document.querySelector(href);
     if (!target) return;
     e.preventDefault();
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' });
@@ -108,9 +114,9 @@ document.querySelectorAll('.event-card, .equip-card, .class-card, .pillar, .scor
   observer.observe(el);
 });
 
-const style = document.createElement('style');
-style.textContent = '.visible{opacity:1!important;transform:translateY(0)!important;}';
-document.head.appendChild(style);
+const fadeStyle = document.createElement('style');
+fadeStyle.textContent = '.visible{opacity:1!important;transform:translateY(0)!important;}';
+document.head.appendChild(fadeStyle);
 
 // ─── ELECTRIC FLICKER on hero title ───
 const titleKnife = document.querySelector('.title-knife');

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Enter the Circle — TKF</title>
+  <meta name="description" content="Register for the next TKF event in San Francisco. Get on the list for tournament notifications and join the Season 01 circuit at Frontier Tower."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="subpage">
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">
+      <span class="logo-tkf">TKF</span>
+      <span class="logo-slash">/</span>
+      <span class="logo-sub">TASER KNIFE FIGHTING</span>
+    </a>
+    <div class="nav-links">
+      <a href="/about.html">The Sport</a>
+      <a href="/events.html">Events</a>
+      <a href="/rules.html">Rules</a>
+      <a href="/equipment.html">Equipment</a>
+      <a href="/standings.html">Standings</a>
+      <a href="/register.html" class="btn-nav active">ENTER THE CIRCLE</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="/about.html">The Sport</a>
+    <a href="/events.html">Events</a>
+    <a href="/rules.html">Rules</a>
+    <a href="/equipment.html">Equipment</a>
+    <a href="/standings.html">Standings</a>
+    <a href="/register.html" class="active">Enter the Circle</a>
+  </div>
+</nav>
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="container">
+    <div class="reg-inner">
+      <div class="section-label">// JOIN THE CIRCUIT</div>
+      <h2>STEP INTO<br/>THE CIRCLE.</h2>
+      <p class="reg-desc">Get on the list for upcoming events, tournament notifications, and TKF news. First come first served for tournament spots — early signup is your edge.</p>
+      <div class="reg-grid">
+        <div class="reg-event-cta">
+          <div class="reg-event-label">NEXT EVENT</div>
+          <div class="reg-event-date">APRIL 9, 2026</div>
+          <div class="reg-event-name">TKF CLUB NIGHT #002</div>
+          <div class="reg-event-venue">Frontier Tower · San Francisco</div>
+          <div class="reg-event-detail">Open Ring: 6:30PM · Tournament: 7:30PM</div>
+          <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-primary btn-large">REGISTER ON LUMA ⚡</a>
+        </div>
+        <div class="reg-form-wrap">
+          <h3>GET NOTIFIED</h3>
+          <form name="tkf-notify" netlify class="reg-form">
+            <input type="hidden" name="form-name" value="tkf-notify"/>
+            <input type="text" name="name" placeholder="Fighter Name / Moniker" required/>
+            <input type="email" name="email" placeholder="Email Address" required/>
+            <select name="class">
+              <option value="" disabled selected>Competition class...</option>
+              <option>Amateur — First time, come test it out</option>
+              <option>Competitive — I've done this, I want a bracket</option>
+              <option>Exhibition — Show me the weird formats</option>
+              <option>Just here to watch</option>
+            </select>
+            <select name="division">
+              <option value="" disabled selected>Weight division...</option>
+              <option>Lightweight (under 150 lbs)</option>
+              <option>Middleweight (150–200 lbs)</option>
+              <option>Heavyweight (200+ lbs)</option>
+            </select>
+            <textarea name="moniker" placeholder="What's your fighter moniker? (Optional — but recommended)" rows="2"></textarea>
+            <button type="submit" class="btn-primary">JOIN THE CIRCUIT</button>
+          </form>
+        </div>
+      </div>
+      <div class="venue-block">
+        <div class="venue-label">// VENUE</div>
+        <div class="venue-name">FRONTIER TOWER</div>
+        <div class="venue-desc">A 16-floor self-governed vertical village in San Francisco — hub for frontier technologies and creative arts. AI, biotech, robotics, makerspace, and arts all under one roof. TKF holds its circle here.</div>
+        <a href="https://frontiertower.io/" target="_blank" class="btn-ghost-sm">FRONTIERTOWER.IO →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">TKF</div>
+        <p>Taser Knife Fighting<br/>Electric blade tag sport.<br/>San Francisco · Season 01 · 2026</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>THE SPORT</h5>
+          <a href="/about.html">What Is TKF</a>
+          <a href="/rules.html">Rulebook</a>
+          <a href="/equipment.html">Equipment</a>
+          <a href="/standings.html">Competition Classes</a>
+        </div>
+        <div class="footer-col">
+          <h5>COMPETE</h5>
+          <a href="/events.html">Upcoming Events</a>
+          <a href="/standings.html">Season Standings</a>
+          <a href="https://luma.com/taser-knife-practice1" target="_blank">Register Apr 9</a>
+          <a href="/register.html">Get Notified</a>
+        </div>
+        <div class="footer-col">
+          <h5>VENUE</h5>
+          <a href="https://frontiertower.io/" target="_blank">Frontier Tower</a>
+          <a href="https://frontiertower.io/apply" target="_blank">Apply for Citizenship</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TKF — Taser Knife Fighting</span>
+      <span>No real blades. No real injuries. All real adrenaline.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
