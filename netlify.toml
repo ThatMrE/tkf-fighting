@@ -1,6 +1,14 @@
 [build]
   publish = "."
 
+# "Coming soon" gate — every route serves the placeholder page until launch.
+# Remove this redirect block to bring the full site back online.
+[[redirects]]
+  from = "/*"
+  to = "/coming-soon.html"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
