@@ -1,203 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Standings — TKF</title>
-  <meta name="description" content="TKF Season 01 standings and the bracket. Competition classes, weight divisions, and the path from amateur open ring to professional tier."/>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Standings. TKF</title>
+  <meta name="description" content="TKF Season 01 standings, competition classes and weight divisions. Tournament results are pending.">
+  <meta name="theme-color" content="#07041A">
+  <meta property="og:title" content="Standings. TKF">
+  <meta property="og:description" content="TKF Season 01 standings, competition classes and weight divisions. Tournament results are pending.">
+  <meta property="og:image" content="/assets/img/thermal-duel.jpg">
+  <link rel="preload" href="assets/fonts/bebas-neue-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="subpage">
-
-<!-- NAV -->
-<nav id="nav">
-  <div class="nav-inner">
-    <a class="nav-logo" href="/">
-      <span class="logo-tkf">TKF</span>
-      <span class="logo-slash">/</span>
-      <span class="logo-sub">TASER KNIFE FIGHTING</span>
-    </a>
-    <div class="nav-links">
-      <a href="/about.html">The Sport</a>
-      <a href="/events.html">Events</a>
-      <a href="/rules.html">Rules</a>
-      <a href="/equipment.html">Equipment</a>
-      <a href="/standings.html" class="active">Standings</a>
-      <a href="/register.html" class="btn-nav">ENTER THE CIRCLE</a>
-    </div>
-    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="/" aria-label="TKF, Taser Knife Fighting, home"><b>TKF</b><span>TASER KNIFE FIGHTING</span></a>
+    <button class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">MENU</button>
+    <ul class="nav__links" id="nav-links">
+      <li class="t-sport"><a class="t-sport" href="/about.html">The Sport</a></li>
+      <li class="t-rules"><a class="t-rules" href="/rules.html">Rules</a></li>
+      <li class="t-equip"><a class="t-equip" href="/equipment.html">Equipment</a></li>
+      <li class="t-events"><a class="t-events" href="/events.html">Events</a></li>
+      <li class="t-stand"><a class="t-stand" href="/standings.html" aria-current="page">Standings</a></li>
+      <li class="t-enter"><a class="btn" href="/register.html">Enter the Circle</a></li>
+    </ul>
   </div>
-  <div class="mobile-menu" id="mobile-menu">
-    <a href="/about.html">The Sport</a>
-    <a href="/events.html">Events</a>
-    <a href="/rules.html">Rules</a>
-    <a href="/equipment.html">Equipment</a>
-    <a href="/standings.html" class="active">Standings</a>
-    <a href="/register.html">Enter the Circle</a>
-  </div>
-</nav>
+</header>
+<main id="main">
+  <section class="band band--stand on-hot pagehead">
+    <div class="wrap">
+      <h1>The bracket.</h1>
+      <p class="lead">Season 01 standings update after each event. Tournament results are pending, so the board is empty. That is a good time to get on it.</p>
+      <p class="note pagehead__meta">// Season 01. 2026.</p>
+    </div>
+  </section>
 
-<!-- LEADERBOARD -->
-<section id="leaderboard">
-  <div class="container">
-    <div class="section-label">// SEASON 01 STANDINGS</div>
-    <h2>THE BRACKET.</h2>
-    <div class="leaderboard-container">
-      <div class="leaderboard-header">
-        <div class="lb-tabs">
-          <button class="lb-tab active">OVERALL</button>
-          <button class="lb-tab">EVENT 001</button>
-          <button class="lb-tab">EVENT 002</button>
-        </div>
-        <div class="lb-season">SEASON 01 · 2026</div>
+  <section class="band band--stand on-hot" style="padding-top:0">
+    <div class="wrap">
+      <div class="board__wrap">
+        <table class="board">
+          <caption class="vh">Season 01 overall standings. No results published yet.</caption>
+          <thead><tr><th scope="col">Pos</th><th scope="col">Fighter</th><th scope="col">Class</th><th scope="col">W</th><th scope="col">L</th><th scope="col">Tags</th><th scope="col">Pts</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td>Tournament results pending</td><td>Amateur</td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td></tr>
+            <tr><td>02</td><td>Open</td><td>Amateur</td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td></tr>
+            <tr><td>03</td><td>Open</td><td>Amateur</td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td><td><span aria-label="none yet">0</span></td></tr>
+          </tbody>
+        </table>
       </div>
-      <table class="lb-table">
-        <thead>
-          <tr>
-            <th>POS</th>
-            <th>FIGHTER</th>
-            <th>CLASS</th>
-            <th>W</th>
-            <th>L</th>
-            <th>TAGS</th>
-            <th>PTS</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="lb-row rank-1">
-            <td><span class="rank">01</span></td>
-            <td><span class="fighter-name">— <span class="lb-tbd">TOURNAMENT RESULTS PENDING</span></span></td>
-            <td><span class="class-tag">AMATEUR</span></td>
-            <td>—</td><td>—</td><td>—</td>
-            <td class="pts-col">—</td>
-          </tr>
-          <tr class="lb-row rank-2">
-            <td><span class="rank">02</span></td>
-            <td><span class="fighter-name">—</span></td>
-            <td><span class="class-tag">AMATEUR</span></td>
-            <td>—</td><td>—</td><td>—</td>
-            <td class="pts-col">—</td>
-          </tr>
-          <tr class="lb-row rank-3">
-            <td><span class="rank">03</span></td>
-            <td><span class="fighter-name">—</span></td>
-            <td><span class="class-tag">AMATEUR</span></td>
-            <td>—</td><td>—</td><td>—</td>
-            <td class="pts-col">—</td>
-          </tr>
-          <tr class="lb-row">
-            <td colspan="7" class="lb-empty">Step into the circle at Event 002 on Apr 9 to claim your spot on the board.</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="lb-cta">
-        <p>Season 01 standings update after each event.</p>
-        <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-primary">COMPETE APR 9 →</a>
-      </div>
+      <div class="actions more"><a class="btn" href="/register.html">Claim a Spot <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 9h13M10 3.5 15.5 9 10 14.5"/></svg></a></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- COMPETITION CLASSES -->
-<section id="classes">
-  <div class="container">
-    <div class="section-label">// COMPETITION CLASSES</div>
-    <h2>FIND YOUR<br/>TIER.</h2>
-    <div class="classes-grid">
-      <div class="class-card class-amateur">
-        <div class="class-badge">OPEN</div>
-        <h3>AMATEUR</h3>
-        <p>Open to all. First-timers welcome. Come to Club Night open ring, get your first fights in, earn your place in the bracket. No experience required.</p>
-        <ul>
-          <li>Walk-in eligible</li>
-          <li>FCFS tournament spots</li>
-          <li>All weight divisions</li>
-          <li>Best path in: Club Night open ring</li>
-        </ul>
-      </div>
-      <div class="class-card class-pro">
-        <div class="class-badge class-badge-pro">COMPETITIVE</div>
-        <h3>PROFESSIONAL</h3>
-        <p>For fighters who've logged time in the circle. Invitation or qualification through Amateur tier. Structured bracket, season point accumulation, ranked standings.</p>
-        <ul>
-          <li>Qualifying through Amateur bracket</li>
-          <li>Season point tracking</li>
-          <li>Title fights (Season finale)</li>
-          <li>Custom moniker + profile</li>
-        </ul>
-      </div>
-      <div class="class-card class-exhibition">
-        <div class="class-badge class-badge-ex">SPECIAL</div>
-        <h3>EXHIBITION</h3>
-        <p>Themed bouts, cross-class challenge matches, and special format events. Speed (sudden death), Tactical (extended rounds), Team (coming). Watch this space.</p>
-        <ul>
-          <li>Speed Format — sudden death</li>
-          <li>Tactical Format — extended rounds</li>
-          <li>Team TKF — coming Season 02</li>
-          <li>Invitation only</li>
-        </ul>
-      </div>
-      <div class="class-card class-weight">
-        <h3>WEIGHT DIVISIONS</h3>
-        <div class="weight-grid">
-          <div class="weight-item">
-            <div class="weight-name">LIGHTWEIGHT</div>
-            <div class="weight-range">Under 150 lbs</div>
-          </div>
-          <div class="weight-item">
-            <div class="weight-name">MIDDLEWEIGHT</div>
-            <div class="weight-range">150–200 lbs</div>
-          </div>
-          <div class="weight-item">
-            <div class="weight-name">HEAVYWEIGHT</div>
-            <div class="weight-range">200+ lbs</div>
-          </div>
+  <section class="band band--cold" id="classes">
+    <div class="wrap">
+      <h2>Find your tier.</h2>
+      <div class="cols more">
+        <div>
+          <h3>Amateur <span class="tag tag--fill">Open</span></h3>
+          <p>Open to all. First-timers welcome. Come to Club Night open ring, get your first fights in, earn your place in the bracket. No experience required.</p>
+          <ul class="ticks"><li>Walk-in eligible</li><li>First come, first served tournament spots</li><li>All weight divisions</li><li>Best path in: Club Night open ring</li></ul>
+        </div>
+        <div>
+          <h3>Professional <span class="tag">Competitive</span></h3>
+          <p>For fighters who've logged time in the circle. Invitation or qualification through Amateur tier. Structured bracket, season point accumulation, ranked standings.</p>
+          <ul class="ticks"><li>Qualifying through Amateur bracket</li><li>Season point tracking</li><li>Title fights (Season finale)</li><li>Custom moniker + profile</li></ul>
+        </div>
+        <div>
+          <h3>Exhibition <span class="tag">Special</span></h3>
+          <p>Themed bouts, cross-class challenge matches, and special format events. Speed (sudden death), Tactical (extended rounds), Team (coming). Watch this space.</p>
+          <ul class="ticks"><li>Speed Format: sudden death</li><li>Tactical Format: extended rounds</li><li>Team TKF: coming Season 02</li><li>Invitation only</li></ul>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- FOOTER -->
-<footer>
-  <div class="container">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <div class="footer-logo">TKF</div>
-        <p>Taser Knife Fighting<br/>Electric blade tag sport.<br/>San Francisco · Season 01 · 2026</p>
-      </div>
-      <div class="footer-links">
-        <div class="footer-col">
-          <h5>THE SPORT</h5>
-          <a href="/about.html">What Is TKF</a>
-          <a href="/rules.html">Rulebook</a>
-          <a href="/equipment.html">Equipment</a>
-          <a href="/standings.html">Competition Classes</a>
-        </div>
-        <div class="footer-col">
-          <h5>COMPETE</h5>
-          <a href="/events.html">Upcoming Events</a>
-          <a href="/standings.html">Season Standings</a>
-          <a href="https://luma.com/taser-knife-practice1" target="_blank">Register Apr 9</a>
-          <a href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener">Get Notified</a>
-        </div>
-        <div class="footer-col">
-          <h5>VENUE</h5>
-          <a href="https://frontiertower.io/" target="_blank">Frontier Tower</a>
-          <a href="https://frontiertower.io/apply" target="_blank">Apply for Citizenship</a>
-        </div>
-      </div>
+  <section class="band band--sport">
+    <div class="wrap">
+      <h2>Weight divisions.</h2>
+      <dl class="facts more">
+        <div><dt>Lightweight</dt><dd>Under 150 lbs</dd></div>
+        <div><dt>Middleweight</dt><dd>150 to 200 lbs</dd></div>
+        <div><dt>Heavyweight</dt><dd>200+ lbs</dd></div>
+      </dl>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 TKF — Taser Knife Fighting</span>
-      <span>No real blades. No real injuries. All real adrenaline.</span>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <img class="mascot" src="assets/img/skull-lightning.jpg" width="880" height="862" loading="lazy" alt="TKF mascot: a pink skull with yellow lightning bolts through its eyes.">
+      <p class="foot__mark">No real blades. No real injuries. <span class="hot">All real adrenaline.</span></p>
     </div>
+    <nav class="foot__cols" aria-label="Footer">
+      <div><h3>The Sport</h3><ul>
+        <li><a href="/about.html">What Is TKF</a></li><li><a href="/rules.html">Rulebook</a></li>
+        <li><a href="/equipment.html">Equipment</a></li><li><a href="/standings.html#classes">Competition Classes</a></li></ul></div>
+      <div><h3>Compete</h3><ul>
+        <li><a href="/events.html">Club Nights</a></li><li><a href="/standings.html">Season Standings</a></li>
+        <li><a href="/register.html">Get Notified</a></li></ul></div>
+      <div><h3>Venue</h3><ul>
+        <li><a href="https://frontiertower.io/" target="_blank" rel="noopener">Frontier Tower</a></li>
+        <li><a href="https://frontiertower.io/apply" target="_blank" rel="noopener">Apply for Citizenship</a></li></ul></div>
+    </nav>
+    <div class="foot__legal"><span>© 2026 TKF. Taser Knife Fighting. San Francisco.</span><span>Electric blade tag. Fencing meets paintball.</span></div>
   </div>
 </footer>
-
-<script src="script.js"></script>
+<script src="thermal.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>
