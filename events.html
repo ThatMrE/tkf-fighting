@@ -1,138 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Events — TKF</title>
-  <meta name="description" content="TKF Season 01 schedule. Upcoming Club Nights at Frontier Tower in San Francisco. Open ring + tournament bracket."/>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Events. TKF</title>
+  <meta name="description" content="TKF club nights at Frontier Tower, San Francisco. Season 01 schedule and how a club night runs. No date is set for the next one: get on the list.">
+  <meta name="theme-color" content="#07041A">
+  <meta property="og:title" content="Events. TKF">
+  <meta property="og:description" content="TKF club nights at Frontier Tower, San Francisco. Season 01 schedule and how a club night runs. No date is set for the next one: get on the list.">
+  <meta property="og:image" content="/assets/img/thermal-duel.jpg">
+  <link rel="preload" href="assets/fonts/bebas-neue-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="subpage">
-
-<!-- NAV -->
-<nav id="nav">
-  <div class="nav-inner">
-    <a class="nav-logo" href="/">
-      <span class="logo-tkf">TKF</span>
-      <span class="logo-slash">/</span>
-      <span class="logo-sub">TASER KNIFE FIGHTING</span>
-    </a>
-    <div class="nav-links">
-      <a href="/about.html">The Sport</a>
-      <a href="/events.html" class="active">Events</a>
-      <a href="/rules.html">Rules</a>
-      <a href="/equipment.html">Equipment</a>
-      <a href="/standings.html">Standings</a>
-      <a href="/register.html" class="btn-nav">ENTER THE CIRCLE</a>
-    </div>
-    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="/" aria-label="TKF, Taser Knife Fighting, home"><b>TKF</b><span>TASER KNIFE FIGHTING</span></a>
+    <button class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">MENU</button>
+    <ul class="nav__links" id="nav-links">
+      <li class="t-sport"><a class="t-sport" href="/about.html">The Sport</a></li>
+      <li class="t-rules"><a class="t-rules" href="/rules.html">Rules</a></li>
+      <li class="t-equip"><a class="t-equip" href="/equipment.html">Equipment</a></li>
+      <li class="t-events"><a class="t-events" href="/events.html" aria-current="page">Events</a></li>
+      <li class="t-stand"><a class="t-stand" href="/standings.html">Standings</a></li>
+      <li class="t-enter"><a class="btn" href="/register.html">Enter the Circle</a></li>
+    </ul>
   </div>
-  <div class="mobile-menu" id="mobile-menu">
-    <a href="/about.html">The Sport</a>
-    <a href="/events.html" class="active">Events</a>
-    <a href="/rules.html">Rules</a>
-    <a href="/equipment.html">Equipment</a>
-    <a href="/standings.html">Standings</a>
-    <a href="/register.html">Enter the Circle</a>
-  </div>
-</nav>
-
-<!-- EVENTS -->
-<section id="events">
-  <div class="container">
-    <div class="section-label">// UPCOMING EVENTS</div>
-    <h2>SEASON 01<br/>SCHEDULE</h2>
-    <div class="events-grid">
-
-      <div class="event-card event-past">
-        <div class="event-status">COMPLETED</div>
-        <div class="event-number">001</div>
-        <div class="event-date">MAR 16, 2026</div>
-        <div class="event-name">TKF CLUB NIGHT #001</div>
-        <div class="event-venue">Frontier Tower · San Francisco</div>
-        <div class="event-desc">Inaugural night. Open ring + first official bracket. The circle was drawn. The sport was born.</div>
-        <div class="event-format">
-          <span>6:30P Open Ring</span>
-          <span>7:30P Tournament</span>
-        </div>
-      </div>
-
-      <div class="event-card event-next">
-        <div class="event-status pulse-status">NEXT UP</div>
-        <div class="event-number">002</div>
-        <div class="event-date">APR 9, 2026</div>
-        <div class="event-name">TKF CLUB NIGHT #002</div>
-        <div class="event-venue">Frontier Tower · San Francisco</div>
-        <div class="event-desc">Season 01 continues. New challengers welcome. Bring your moniker. Earn your place in the bracket. First come first served for tournament spots.</div>
-        <div class="event-format">
-          <span>6:30P Open Ring</span>
-          <span>7:30P Tournament</span>
-        </div>
-        <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-event">REGISTER NOW ⚡</a>
-      </div>
-
-      <div class="event-card event-upcoming">
-        <div class="event-status">UPCOMING</div>
-        <div class="event-number">003</div>
-        <div class="event-date">APR 25, 2026</div>
-        <div class="event-name">TKF CLUB NIGHT #003</div>
-        <div class="event-venue">Frontier Tower · San Francisco</div>
-        <div class="event-desc">The circuit builds. Season standings take shape. Who survives the bracket to claim the early Season 01 lead?</div>
-        <div class="event-format">
-          <span>6:30P Open Ring</span>
-          <span>7:30P Tournament</span>
-        </div>
-        <a href="/register.html" class="btn-event btn-event-ghost">NOTIFY ME</a>
-      </div>
-
+</header>
+<main id="main">
+  <section class="band band--events pagehead">
+    <div class="wrap">
+      <h1>Season 01 schedule.</h1>
+      <p class="lead">Three club nights run at Frontier Tower. The next one has no date yet.</p>
     </div>
-    <div class="event-cta-bar">
-      <p>Interested in hosting a private TKF event or tournament?</p>
-      <a href="/register.html" class="btn-ghost">GET IN TOUCH →</a>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- FOOTER -->
-<footer>
-  <div class="container">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <div class="footer-logo">TKF</div>
-        <p>Taser Knife Fighting<br/>Electric blade tag sport.<br/>San Francisco · Season 01 · 2026</p>
-      </div>
-      <div class="footer-links">
-        <div class="footer-col">
-          <h5>THE SPORT</h5>
-          <a href="/about.html">What Is TKF</a>
-          <a href="/rules.html">Rulebook</a>
-          <a href="/equipment.html">Equipment</a>
-          <a href="/standings.html">Competition Classes</a>
-        </div>
-        <div class="footer-col">
-          <h5>COMPETE</h5>
-          <a href="/events.html">Upcoming Events</a>
-          <a href="/standings.html">Season Standings</a>
-          <a href="https://luma.com/taser-knife-practice1" target="_blank">Register Apr 9</a>
-          <a href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener">Get Notified</a>
-        </div>
-        <div class="footer-col">
-          <h5>VENUE</h5>
-          <a href="https://frontiertower.io/" target="_blank">Frontier Tower</a>
-          <a href="https://frontiertower.io/apply" target="_blank">Apply for Citizenship</a>
-        </div>
-      </div>
+  <section class="band band--cold">
+    <div class="wrap">
+      <ol class="log">
+        <li class="is-open on-hot">
+          <span class="log__n">Next</span>
+          <span class="log__d">Date not set</span>
+          <div><h2>TKF Club Night</h2><p>New challengers welcome. Bring your moniker. Earn your place in the bracket. The list hears first.</p></div>
+          <a class="btn" href="/register.html">Get Notified <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 9h13M10 3.5 15.5 9 10 14.5"/></svg></a>
+        </li>
+        <li>
+          <span class="log__n">003</span>
+          <span class="log__d">Apr 25, 2026</span>
+          <div><h2>TKF Club Night #003</h2><p class="note">Frontier Tower. San Francisco.</p></div>
+          <span class="tag">Completed</span>
+        </li>
+        <li>
+          <span class="log__n">002</span>
+          <span class="log__d">Apr 9, 2026</span>
+          <div><h2>TKF Club Night #002</h2><p class="note">Frontier Tower. San Francisco.</p></div>
+          <span class="tag">Completed</span>
+        </li>
+        <li>
+          <span class="log__n">001</span>
+          <span class="log__d">Mar 16, 2026</span>
+          <div><h2>TKF Club Night #001</h2><p>Inaugural night. Open ring + first official bracket. The circle was drawn. The sport was born.</p><p class="note">Frontier Tower. San Francisco.</p></div>
+          <span class="tag">Completed</span>
+        </li>
+      </ol>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 TKF — Taser Knife Fighting</span>
-      <span>No real blades. No real injuries. All real adrenaline.</span>
+  </section>
+
+  <section class="band band--events">
+    <div class="wrap split split--top">
+      <div class="stack">
+        <h2>How a club night runs.</h2>
+        <p class="lead">The night starts with an hour of open ring, where anyone is free to step up and give TKF a shot. Happy with a one-and-done, or want to put in reps: this is the time.</p>
+        <p>Then it turns into an official mini-tournament. Compete your way through a bracket to see how you stack up against the rest of the scene, and whether you can keep your cool when street cred is on the line.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>6:30P</dt><dd>Open ring. Tournament signups open.</dd></div>
+        <div><dt>7:30P</dt><dd>Tournament</dd></div>
+        <div><dt>Bracket spots</dt><dd>First come, first served</dd></div>
+      </dl>
     </div>
+  </section>
+
+  <section class="band band--cold">
+    <div class="wrap stack">
+      <h2>Host a circle.</h2>
+      <p class="lead">Interested in hosting a private TKF event or tournament?</p>
+      <div class="actions"><a class="btn btn--line" href="/register.html">Get in Touch</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <img class="mascot" src="assets/img/skull-lightning.jpg" width="880" height="862" loading="lazy" alt="TKF mascot: a pink skull with yellow lightning bolts through its eyes.">
+      <p class="foot__mark">No real blades. No real injuries. <span class="hot">All real adrenaline.</span></p>
+    </div>
+    <nav class="foot__cols" aria-label="Footer">
+      <div><h3>The Sport</h3><ul>
+        <li><a href="/about.html">What Is TKF</a></li><li><a href="/rules.html">Rulebook</a></li>
+        <li><a href="/equipment.html">Equipment</a></li><li><a href="/standings.html#classes">Competition Classes</a></li></ul></div>
+      <div><h3>Compete</h3><ul>
+        <li><a href="/events.html">Club Nights</a></li><li><a href="/standings.html">Season Standings</a></li>
+        <li><a href="/register.html">Get Notified</a></li></ul></div>
+      <div><h3>Venue</h3><ul>
+        <li><a href="https://frontiertower.io/" target="_blank" rel="noopener">Frontier Tower</a></li>
+        <li><a href="https://frontiertower.io/apply" target="_blank" rel="noopener">Apply for Citizenship</a></li></ul></div>
+    </nav>
+    <div class="foot__legal"><span>© 2026 TKF. Taser Knife Fighting. San Francisco.</span><span>Electric blade tag. Fencing meets paintball.</span></div>
   </div>
 </footer>
-
-<script src="script.js"></script>
+<script src="thermal.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>

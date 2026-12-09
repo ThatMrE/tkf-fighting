@@ -1,129 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>The Sport — TKF</title>
-  <meta name="description" content="What is Taser Knife Fighting? Competitive 1v1 electric blade tag — precision, agility, timing, strategy, and style in a structured combat circle."/>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Sport. TKF</title>
+  <meta name="description" content="What Taser Knife Fighting is: a competitive 1v1 electric blade tag sport. Two fighters, one circle, blunt shock blades, points for tagging valid zones.">
+  <meta name="theme-color" content="#07041A">
+  <meta property="og:title" content="The Sport. TKF">
+  <meta property="og:description" content="What Taser Knife Fighting is: a competitive 1v1 electric blade tag sport. Two fighters, one circle, blunt shock blades, points for tagging valid zones.">
+  <meta property="og:image" content="/assets/img/thermal-duel.jpg">
+  <link rel="preload" href="assets/fonts/bebas-neue-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="subpage">
-
-<!-- NAV -->
-<nav id="nav">
-  <div class="nav-inner">
-    <a class="nav-logo" href="/">
-      <span class="logo-tkf">TKF</span>
-      <span class="logo-slash">/</span>
-      <span class="logo-sub">TASER KNIFE FIGHTING</span>
-    </a>
-    <div class="nav-links">
-      <a href="/about.html" class="active">The Sport</a>
-      <a href="/events.html">Events</a>
-      <a href="/rules.html">Rules</a>
-      <a href="/equipment.html">Equipment</a>
-      <a href="/standings.html">Standings</a>
-      <a href="/register.html" class="btn-nav">ENTER THE CIRCLE</a>
-    </div>
-    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="brand" href="/" aria-label="TKF, Taser Knife Fighting, home"><b>TKF</b><span>TASER KNIFE FIGHTING</span></a>
+    <button class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">MENU</button>
+    <ul class="nav__links" id="nav-links">
+      <li class="t-sport"><a class="t-sport" href="/about.html" aria-current="page">The Sport</a></li>
+      <li class="t-rules"><a class="t-rules" href="/rules.html">Rules</a></li>
+      <li class="t-equip"><a class="t-equip" href="/equipment.html">Equipment</a></li>
+      <li class="t-events"><a class="t-events" href="/events.html">Events</a></li>
+      <li class="t-stand"><a class="t-stand" href="/standings.html">Standings</a></li>
+      <li class="t-enter"><a class="btn" href="/register.html">Enter the Circle</a></li>
+    </ul>
   </div>
-  <div class="mobile-menu" id="mobile-menu">
-    <a href="/about.html" class="active">The Sport</a>
-    <a href="/events.html">Events</a>
-    <a href="/rules.html">Rules</a>
-    <a href="/equipment.html">Equipment</a>
-    <a href="/standings.html">Standings</a>
-    <a href="/register.html">Enter the Circle</a>
-  </div>
-</nav>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="container">
-    <div class="about-grid">
-      <div class="about-text">
-        <div class="section-label">// THE SPORT</div>
-        <h2>CLOSE COMBAT.<br/>ELECTRIC CONSEQUENCE.</h2>
+</header>
+<main id="main">
+  <section class="band band--sport pagehead">
+    <div class="wrap split">
+      <div>
+        <h1>Close combat. Electric consequence.</h1>
         <p class="lead">TKF is a competitive 1v1 electric blade tag sport. Two fighters. One circle. Blunt, non-incapacitating shock blades. Points scored by tagging valid zones on your opponent.</p>
-        <p>Think of taser knives as close-combat paintball — enough consequence to tap into primal embodiment and presence, but held in a safe and structured container. No real blades. No real shocks. All real strategy.</p>
-        <p>The sport prioritizes <strong>precision, agility, timing, strategy, and style</strong> over brute force or wild flailing. It's intentionally rebellious. It's a scuffle with rules. A fracas with a referee.</p>
-        <div class="about-pillars">
-          <div class="pillar">
-            <div class="pillar-icon">⚡</div>
-            <h4>PRECISION</h4>
-            <p>Tag the right zone. Limb, body, or ring-out. Every contact is scored.</p>
-          </div>
-          <div class="pillar">
-            <div class="pillar-icon">🎯</div>
-            <h4>STRATEGY</h4>
-            <p>Study your opponent. Control the circle. Force the mistake.</p>
-          </div>
-          <div class="pillar">
-            <div class="pillar-icon">🔥</div>
-            <h4>STYLE</h4>
-            <p>Themed gear and fighter monikers encouraged. Arrive as a character.</p>
-          </div>
-        </div>
       </div>
-      <div class="about-visual">
-        <div class="circle-diagram">
-          <div class="circle-ring outer-ring">
-            <span class="ring-label">SAFE ZONE</span>
-          </div>
-          <div class="circle-ring inner-ring">
-            <span class="ring-label">THE CIRCLE</span>
-          </div>
-          <div class="fighter fighter-a">FIGHTER A</div>
-          <div class="fighter fighter-b">FIGHTER B</div>
-          <div class="center-dot"></div>
-          <div class="zone-label zone-1">3 PTS<br/><small>BODY</small></div>
-          <div class="zone-label zone-2">1 PT<br/><small>LIMB</small></div>
-        </div>
-      </div>
+      <figure class="feed feed--sq">
+          <canvas data-thermal="circle"  role="img" aria-label="Thermal view from above: two fighters circling each other inside a taped ring."></canvas>
+          <figcaption class="feed__cap">// The circle. Top view. Two bodies.</figcaption>
+        </figure>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- FOOTER -->
-<footer>
-  <div class="container">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <div class="footer-logo">TKF</div>
-        <p>Taser Knife Fighting<br/>Electric blade tag sport.<br/>San Francisco · Season 01 · 2026</p>
+  <section class="band band--cold">
+    <div class="wrap split split--top">
+      <div class="stack">
+        <h2>A scuffle with rules.</h2>
+        <p class="lead">Think of taser knives as close-combat paintball: enough consequence to tap into primal embodiment and presence, but held in a safe and structured container. No real blades. No real shocks. All real strategy.</p>
+        <p>The sport prioritizes precision, agility, timing, strategy, and style over brute force or wild flailing. It's intentionally rebellious. It's a scuffle with rules. A fracas with a referee.</p>
       </div>
-      <div class="footer-links">
-        <div class="footer-col">
-          <h5>THE SPORT</h5>
-          <a href="/about.html">What Is TKF</a>
-          <a href="/rules.html">Rulebook</a>
-          <a href="/equipment.html">Equipment</a>
-          <a href="/standings.html">Competition Classes</a>
-        </div>
-        <div class="footer-col">
-          <h5>COMPETE</h5>
-          <a href="/events.html">Upcoming Events</a>
-          <a href="/standings.html">Season Standings</a>
-          <a href="https://luma.com/taser-knife-practice1" target="_blank">Register Apr 9</a>
-          <a href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener">Get Notified</a>
-        </div>
-        <div class="footer-col">
-          <h5>VENUE</h5>
-          <a href="https://frontiertower.io/" target="_blank">Frontier Tower</a>
-          <a href="https://frontiertower.io/apply" target="_blank">Apply for Citizenship</a>
-        </div>
+      <dl class="facts">
+        <div><dt>Body tag</dt><dd>3 pts</dd></div>
+        <div><dt>Limb tag</dt><dd>1 pt</dd></div>
+        <div><dt>Format</dt><dd>1v1, in the circle</dd></div>
+      </dl>
+    </div>
+    <div class="wrap">
+      <ul class="pillars">
+        <li><b>Precision</b><span>Tag the right zone. Limb, body, or ring-out. Every contact is scored.</span></li>
+        <li><b>Strategy</b><span>Study your opponent. Control the circle. Force the mistake.</span></li>
+        <li><b>Style</b><span>Themed gear and fighter monikers encouraged. Arrive as a character.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band--cold">
+    <div class="wrap split split--flip">
+      <div class="stack">
+        <h2>Arrive as a character.</h2>
+        <p class="lead">Monikers, custom blade wraps, and themed loadouts are part of the culture.</p>
+        <p>TKF blends ritualized tag, fencing, and performance combat. It is structured, safe, competitive, and intentionally rebellious.</p>
+        <p class="more"><a class="textlink" href="/equipment.html">What to wear</a></p>
       </div>
+      <img class="mascot" src="assets/img/skeleton-electric.jpg" width="500" height="605" loading="lazy" alt="TKF illustration: a pink skeleton dancing, outlined in yellow electricity.">
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 TKF — Taser Knife Fighting</span>
-      <span>No real blades. No real injuries. All real adrenaline.</span>
+  </section>
+
+  <section class="band band--enter on-hot">
+    <div class="wrap stack">
+      <h2>Step into the circle.</h2>
+      <p class="lead">No date is set for the next club night. Get on the list and you hear first. Tournament spots are first come, first served, so early is your edge.</p>
+      <div class="actions"><a class="btn" href="/register.html">Get Notified <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 9h13M10 3.5 15.5 9 10 14.5"/></svg></a></div>
     </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <img class="mascot" src="assets/img/skull-lightning.jpg" width="880" height="862" loading="lazy" alt="TKF mascot: a pink skull with yellow lightning bolts through its eyes.">
+      <p class="foot__mark">No real blades. No real injuries. <span class="hot">All real adrenaline.</span></p>
+    </div>
+    <nav class="foot__cols" aria-label="Footer">
+      <div><h3>The Sport</h3><ul>
+        <li><a href="/about.html">What Is TKF</a></li><li><a href="/rules.html">Rulebook</a></li>
+        <li><a href="/equipment.html">Equipment</a></li><li><a href="/standings.html#classes">Competition Classes</a></li></ul></div>
+      <div><h3>Compete</h3><ul>
+        <li><a href="/events.html">Club Nights</a></li><li><a href="/standings.html">Season Standings</a></li>
+        <li><a href="/register.html">Get Notified</a></li></ul></div>
+      <div><h3>Venue</h3><ul>
+        <li><a href="https://frontiertower.io/" target="_blank" rel="noopener">Frontier Tower</a></li>
+        <li><a href="https://frontiertower.io/apply" target="_blank" rel="noopener">Apply for Citizenship</a></li></ul></div>
+    </nav>
+    <div class="foot__legal"><span>© 2026 TKF. Taser Knife Fighting. San Francisco.</span><span>Electric blade tag. Fencing meets paintball.</span></div>
   </div>
 </footer>
-
-<script src="script.js"></script>
+<script src="thermal.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>
