@@ -1,7 +1,10 @@
 import os, json, zipfile, requests, io
 from pathlib import Path
 
-TOKEN = "nfp_iQjZqHfC1vNYjoYzU1zn2RphKHHnAWGA7e1f"
+TOKEN = os.environ.get("NETLIFY_AUTH_TOKEN")
+if not TOKEN:
+    raise SystemExit("Set NETLIFY_AUTH_TOKEN before deploying.")
+
 SITE_DIR = Path(r"C:\Users\ercre\.openclaw\workspace\tkf-website")
 HEADERS = {"Authorization": f"Bearer {TOKEN}"}
 

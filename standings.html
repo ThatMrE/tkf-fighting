@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Standings — TKF</title>
   <meta name="description" content="TKF Season 01 standings and the bracket. Competition classes, weight divisions, and the path from amateur open ring to professional tier."/>
+  <link rel="canonical" href="https://taserknives.com/standings.html"/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="TKF — Taser Knife Fighting"/>
+  <meta property="og:url" content="https://taserknives.com/standings.html"/>
+  <meta property="og:title" content="Standings — TKF"/>
+  <meta property="og:description" content="TKF Season 01 standings and the bracket. Competition classes, weight divisions, and the path from amateur open ring to professional tier."/>
+  <meta property="og:image" content="https://taserknives.com/og.png"/>
+  <meta property="og:image:alt" content="TKF — Taser Knife Fighting. Electric blade tag."/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Standings — TKF"/>
+  <meta name="twitter:description" content="TKF Season 01 standings and the bracket. Competition classes, weight divisions, and the path from amateur open ring to professional tier."/>
+  <meta name="twitter:image" content="https://taserknives.com/og.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
@@ -13,7 +26,7 @@
 <body class="subpage">
 
 <!-- NAV -->
-<nav id="nav">
+<nav id="nav" aria-label="Primary">
   <div class="nav-inner">
     <a class="nav-logo" href="/">
       <span class="logo-tkf">TKF</span>
@@ -25,17 +38,17 @@
       <a href="/events.html">Events</a>
       <a href="/rules.html">Rules</a>
       <a href="/equipment.html">Equipment</a>
-      <a href="/standings.html" class="active">Standings</a>
+      <a href="/standings.html" class="active" aria-current="page">Standings</a>
       <a href="/register.html" class="btn-nav">ENTER THE CIRCLE</a>
     </div>
-    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
   </div>
   <div class="mobile-menu" id="mobile-menu">
     <a href="/about.html">The Sport</a>
     <a href="/events.html">Events</a>
     <a href="/rules.html">Rules</a>
     <a href="/equipment.html">Equipment</a>
-    <a href="/standings.html" class="active">Standings</a>
+    <a href="/standings.html" class="active" aria-current="page">Standings</a>
     <a href="/register.html">Enter the Circle</a>
   </div>
 </nav>
@@ -48,9 +61,9 @@
     <div class="leaderboard-container">
       <div class="leaderboard-header">
         <div class="lb-tabs">
-          <button class="lb-tab active">OVERALL</button>
-          <button class="lb-tab">EVENT 001</button>
-          <button class="lb-tab">EVENT 002</button>
+          <button class="lb-tab active" type="button" aria-pressed="true">OVERALL</button>
+          <button class="lb-tab" type="button" aria-pressed="false">EVENT 001</button>
+          <button class="lb-tab" type="button" aria-pressed="false">EVENT 002</button>
         </div>
         <div class="lb-season">SEASON 01 · 2026</div>
       </div>
@@ -95,7 +108,7 @@
       </table>
       <div class="lb-cta">
         <p>Season 01 standings update after each event.</p>
-        <a href="https://luma.com/taser-knife-practice1" target="_blank" class="btn-primary">COMPETE APR 9 →</a>
+        <a href="https://luma.com/taser-knife-practice1" target="_blank" rel="noopener noreferrer" class="btn-primary">COMPETE APR 9 →<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
     </div>
   </div>
@@ -181,13 +194,13 @@
           <h5>COMPETE</h5>
           <a href="/events.html">Upcoming Events</a>
           <a href="/standings.html">Season Standings</a>
-          <a href="https://luma.com/taser-knife-practice1" target="_blank">Register Apr 9</a>
-          <a href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener">Get Notified</a>
+          <a href="https://luma.com/taser-knife-practice1" target="_blank" rel="noopener noreferrer">Register Apr 9<span class="sr-only"> (opens in a new tab)</span></a>
+          <a href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener noreferrer">Get Notified<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
         <div class="footer-col">
           <h5>VENUE</h5>
-          <a href="https://frontiertower.io/" target="_blank">Frontier Tower</a>
-          <a href="https://frontiertower.io/apply" target="_blank">Apply for Citizenship</a>
+          <a href="https://frontiertower.io/" target="_blank" rel="noopener noreferrer">Frontier Tower<span class="sr-only"> (opens in a new tab)</span></a>
+          <a href="https://frontiertower.io/apply" target="_blank" rel="noopener noreferrer">Apply for Citizenship<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>
     </div>
