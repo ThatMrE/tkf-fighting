@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>TKF — Coming Soon</title>
   <meta name="description" content="Taser Knife Fighting (TKF) — competitive electric blade tag. Something is coming. Step into the circle soon."/>
+  <link rel="canonical" href="https://taserknives.com/"/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="TKF — Taser Knife Fighting"/>
+  <meta property="og:url" content="https://taserknives.com/"/>
+  <meta property="og:title" content="TKF — Coming Soon"/>
+  <meta property="og:description" content="Taser Knife Fighting (TKF) — competitive electric blade tag. Something is coming. Step into the circle soon."/>
+  <meta property="og:image" content="https://taserknives.com/og.png"/>
+  <meta property="og:image:alt" content="TKF — Taser Knife Fighting. Electric blade tag."/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="TKF — Coming Soon"/>
+  <meta name="twitter:description" content="Taser Knife Fighting (TKF) — competitive electric blade tag. Something is coming. Step into the circle soon."/>
+  <meta name="twitter:image" content="https://taserknives.com/og.png"/>
   <meta name="robots" content="noindex"/>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +123,25 @@
       font-size: 0.8rem;
       letter-spacing: 0.05em;
     }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .cta:focus-visible {
+      outline: 2px solid var(--volt);
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cta { transition: none; }
+      .cta:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -119,7 +151,7 @@
     <div class="divider"></div>
     <p class="lead">The circle is being prepared.</p>
     <p class="sub">Taser Knife Fighting is sharpening its edge. Electric blade tag — fencing meets paintball — returns shortly. Step into the circle when the lights go up.</p>
-    <a class="cta" href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener">Get Notified →</a>
+    <a class="cta" href="https://forms.gle/DU3VSPZ71bvDSZpQA" target="_blank" rel="noopener noreferrer">Get Notified →<span class="sr-only"> (opens in a new tab)</span></a>
   </div>
   <div class="foot">© 2026 TKF — No real blades. No real injuries. All real adrenaline.</div>
 </body>

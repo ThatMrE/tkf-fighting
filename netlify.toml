@@ -1,6 +1,18 @@
 [build]
   publish = "."
 
+# Favicon and social image stay reachable while the coming-soon gate is on.
+# Listed first so they win over the catch-all below.
+[[redirects]]
+  from = "/favicon.svg"
+  to = "/favicon.svg"
+  status = 200
+
+[[redirects]]
+  from = "/og.png"
+  to = "/og.png"
+  status = 200
+
 # "Coming soon" gate — every route serves the placeholder page until launch.
 # Remove this redirect block to bring the full site back online.
 [[redirects]]
@@ -14,6 +26,8 @@
   [headers.values]
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
 [[headers]]
   for = "/*.css"
