@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "play.html"
+        ],
+        "createdAt": "2026-12-25T19:54:39.047Z",
+        "reason": "agent: play.html has no ticker markup; the rule comes from the shared style.css ticker used on other pages"
+      }
+    ]
+  }
+}
