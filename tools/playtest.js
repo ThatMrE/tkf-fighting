@@ -4,8 +4,9 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const PER = +(process.argv[2] || 20);
 
-function harness(PER) {
-  const T = window.__tkf, { G, P, R, keys, RING, EYE } = T;
+function harness([PER, OVR]) {
+  const T = window.__tkf; Object.assign(T.TUNE, OVR || {});
+  const { G, P, R, keys, RING, EYE } = T;
   let seed = 20261225;
   Math.random = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const rnd = Math.random, DT = 1 / 60;
@@ -52,6 +53,15 @@ function harness(PER) {
       else if (v.d > 3.0) walk(v.dx, v.dz);
       else keys.clear();
     },
+    // like counter, but only moves once the rival's arm goes white-hot (the committed line)
+    reader(st) {
+      const T2 = T.TUNE, v = toR(), err = aim(part(0, 1.24, 0), 5, 0.04);
+      const committed = (R.state === 'windup' && R.t <= (R.quick ? 0.08 : T2.lock)) || R.state === 'lunge';
+      if (R.state === 'recover') { if (v.d > 1.45) walk(v.dx, v.dz); else keys.clear(); if (v.d < 1.75 && err < 0.06) T.strike(); }
+      else if (committed) { const w = inward(-R.dirZ * st.side, R.dirX * st.side); walk(w[0], w[1]); }
+      else if (v.d < 2.0) { const w = inward(-v.dx, -v.dz); walk(w[0], w[1]); }
+      else keys.clear();
+    },
     // never strikes: keeps away and tries to stay inside the tape
     evader(st) {
       const v = toR(); aim(part(0, 1.24, 0), 4, 0.05);
@@ -78,6 +88,7 @@ function harness(PER) {
     for (let i = 0; i < PER; i++) {
       const m = { mode, i, pts: [], sim: 0, game: 0, timeout: false, anomalies: [], stillFrac: 0 };
       G.onPoint = (who, zone, pts, dq) => m.pts.push({ who, zone, pts, dq, round: G.round, sim: +m.sim.toFixed(2) });
+      m.rounds = []; G.onRound = (who, how) => m.rounds.push({ who, how });
       T.startMatch();
       const g0 = G.clock, st = { side: rnd() < 0.5 ? -1 : 1, t: 0 };
       let still = 0, plays = 0;
@@ -98,7 +109,7 @@ function harness(PER) {
       out.push(m);
     }
   }
-  G.manual = false; G.onPoint = null;
+  G.manual = false; G.onPoint = null; G.onRound = null;
   return out;
 }
 
@@ -108,7 +119,7 @@ function harness(PER) {
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/play.html'); await p.waitForFunction(() => window.__tkf);
   const t0 = Date.now();
-  const res = await p.evaluate(harness, PER);
+  const res = await p.evaluate(harness, [PER, JSON.parse(process.argv[4] || '{}')]);
   fs.writeFileSync(process.argv[3] || 'results.json', JSON.stringify(res));
   console.log('matches', res.length, 'wall s', ((Date.now() - t0) / 1000).toFixed(1), 'page errors', errs.length ? errs.join('|') : 'none');
   await b.close();

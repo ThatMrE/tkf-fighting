@@ -7,6 +7,16 @@ import * as THREE from '/assets/vendor/three.module.min.js';
 const RING = 4.2;          // circle radius, metres
 const EYE = 1.62;
 const REACH = 1.9;         // player lunge reach
+const ROUND_TIME = 180;    // seconds of bout time per round, from the rulebook
+// Rival tuning. Checked with tools/playtest.js.
+const TUNE = {
+  want: 2.3, press: 2.5, strafe: 1.0,        // preferred gap, chase speed, circling speed
+  range: 3.4, wind: 0.62, recover: 0.7, maxLunge: 2.2,
+  stuck: 0.3, spring: 2.6,                   // beat it is stuck after a miss, then how fast it backs out
+  readIn: 2.6, readOut: 3.0, stopHit: 0.6,   // how it reads a rush
+  quickWind: 0.2, quickRecover: 0.95, giveSpeed: 3.0,
+  lock: 0.22, lead: 0.5, feint: 0.25, reWind: 0.34, trackMin: 0.6, trackMax: 1.7   // how it deals with a sidestep
+};
 const IDLE = 0.035;        // time scale while standing still
 
 const $ = (id) => document.getElementById(id);
@@ -171,12 +181,12 @@ camera.add(hand);
 // ---------------------------------------------------------------- state
 const keys = new Set();
 const P = { x: 0, z: 0, yaw: 0, pitch: 0, strike: 0, cool: 0, hitDone: false };
-const R = { x: 0, z: 0, face: 0, state: 'circle', t: 0, attack: 1.6, side: 1, sideT: 2, dirX: 0, dirZ: 1, recoil: 0, rx: 0, rz: 0 };
-const G = { mode: 'menu', you: 0, rival: 0, round: 1, wonYou: 0, wonRival: 0, ts: IDLE, look: 0, hold: 0, flash: 0, clock: 0, locked: false, lookAfter: 0 };
+const R = { x: 0, z: 0, face: 0, state: 'circle', t: 0, attack: 1.6, side: 1, sideT: 2, dirX: 0, dirZ: 1, recoil: 0, rx: 0, rz: 0, pd: 3.4, read: false, quick: false, giveT: 0, reach: 2.3, ld: 1.4, lt: 0.17, lead: false, feint: false, track: 1, pvx: 0, pvz: 0, ppx: 0, ppz: 0 };
+const G = { mode: 'menu', you: 0, rival: 0, round: 1, wonYou: 0, wonRival: 0, ts: IDLE, look: 0, hold: 0, flash: 0, clock: 0, locked: false, lookAfter: 0, left: ROUND_TIME, sudden: false, roundTo: null };
 
 function resetPositions() {
   P.x = 0; P.z = 1.7; P.yaw = 0; P.pitch = -0.04; P.strike = 0; P.cool = 0.3;
-  R.x = 0; R.z = -1.7; R.state = 'circle'; R.t = 0; R.attack = 1.2 + Math.random() * 0.8; R.recoil = 0;
+  R.x = 0; R.z = -1.7; R.state = 'circle'; R.t = 0; R.attack = 1.0 + Math.random() * 0.8; R.recoil = 0; R.pd = 3.4; R.read = false; R.quick = false; R.giveT = 0; R.lead = false; R.feint = false; R.pvx = 0; R.pvz = 0; R.ppx = P.x; R.ppz = P.z;
   rival.parts.forEach((m) => { m.material.uniforms.uH.value = 0; });
 }
 function setMsg(big, small) {
@@ -194,7 +204,9 @@ function markZone(zone, dq) {
 }
 function hud() {
   ui.you.textContent = G.you; ui.rival.textContent = G.rival;
-  ui.meta.textContent = 'Round ' + G.round + ' of 3. First to 3. Rounds ' + G.wonYou + ' to ' + G.wonRival + '.';
+  const t = Math.ceil(G.left), clock = G.sudden ? 'Next tag wins' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  ui.meta.textContent = 'Round ' + G.round + ' of 3. ' + clock + '. First to 3. Rounds ' + G.wonYou + ' to ' + G.wonRival + '.';
+  G.shown = t;
 }
 
 const ZONE_NAME = { body: 'Body', limb: 'Limb', ring: 'Ring-out', head: 'Head' };
@@ -208,6 +220,7 @@ function award(who, zone, pts, dq) {
     setMsg('Disqualified.', 'Head contact. The round goes to your rival.');
   } else {
     if (who === 'you') G.you += pts; else G.rival += pts;
+    if (G.sudden) G.roundTo = who;
     markZone(zone, false);
     const pt = pts === 1 ? '1 point' : pts + ' points';
     setMsg(ZONE_NAME[zone] + (zone === 'ring' ? '.' : ' tag.'), pt + (who === 'you' ? ' to you.' : ' to your rival.'));
@@ -215,9 +228,23 @@ function award(who, zone, pts, dq) {
   if (who === 'rival' || dq) G.flash = 1;
   hud();
 }
+// The round clock ran out: the leader takes it. Level means the next tag decides.
+function timeUp() {
+  if (G.you === G.rival) {
+    G.sudden = true; G.mode = 'point'; G.hold = 1.5; G.nextIsPlay = true;
+    setMsg('Time.', 'Level on points. The next tag takes the round.');
+    return;
+  }
+  G.roundTo = G.you > G.rival ? 'you' : 'rival';
+  G.mode = 'point'; G.hold = 1.6;
+  setMsg('Time.', G.roundTo === 'you' ? 'You lead. The round is yours.' : 'Your rival leads and takes the round.');
+}
 function afterPoint() {
-  if (G.you >= 3 || G.rival >= 3) {
-    if (G.you >= 3 && G.rival < 3) G.wonYou++; else G.wonRival++;
+  if (G.you >= 3 || G.rival >= 3 || G.roundTo) {
+    const toYou = G.roundTo ? G.roundTo === 'you' : (G.you >= 3 && G.rival < 3);
+    if (G.onRound) G.onRound(toYou ? 'you' : 'rival', G.roundTo ? (G.sudden ? 'sudden' : 'time') : 'points');
+    G.roundTo = null; G.sudden = false; G.left = ROUND_TIME;
+    if (toYou) G.wonYou++; else G.wonRival++;
     if (G.wonYou === 2 || G.wonRival === 2) { endMatch(); return; }
     G.round++; G.you = 0; G.rival = 0;
     G.mode = 'point'; G.hold = 1.3; hud(); resetPositions(); markZone(null);
@@ -240,6 +267,7 @@ function endMatch() {
 }
 function startMatch() {
   G.you = 0; G.rival = 0; G.round = 1; G.wonYou = 0; G.wonRival = 0; G.nextIsPlay = false;
+  G.left = ROUND_TIME; G.sudden = false; G.roundTo = null;
   resetPositions(); markZone(null); hud();
   ui.over.hidden = true; ui.hud.hidden = false;
   G.mode = 'point'; G.hold = 1.3; G.nextIsPlay = true;
@@ -298,37 +326,92 @@ function resolveStrike() {
 }
 
 // ---------------------------------------------------------------- rival AI
+// Once committed the rival can only bend its line a little toward the player.
+function bend(nx, nz, dt) {
+  const cur = Math.atan2(R.dirX, R.dirZ), want = Math.atan2(nx, nz);
+  const d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur)), m = R.track * dt;
+  const a = cur + Math.max(-m, Math.min(m, d));
+  R.dirX = Math.sin(a); R.dirZ = Math.cos(a); R.face = a;
+}
 function rivalStep(dt) {
   const dx = P.x - R.x, dz = P.z - R.z, dist = Math.hypot(dx, dz) || 0.001;
   const nx = dx / dist, nz = dz / dist;
+  const closing = dt > 1e-6 ? (R.pd - dist) / dt : 0;   // m/s the gap is shrinking, in rival time
+  R.pd = dist;
+  // the player's velocity as the rival sees it, for leading a moving target
+  if (dt > 1e-6) {
+    let px = (P.x - R.ppx) / dt, pz = (P.z - R.ppz) / dt; const pl = Math.hypot(px, pz);
+    if (pl > 3.4) { px *= 3.4 / pl; pz *= 3.4 / pl; }
+    const a = Math.min(1, dt * 18); R.pvx += (px - R.pvx) * a; R.pvz += (pz - R.pvz) * a;
+  }
+  R.ppx = P.x; R.ppz = P.z;
   if (R.recoil > 0) { const k = Math.min(dt, R.recoil); R.x += R.rx * 3.4 * k; R.z += R.rz * 3.4 * k; R.recoil -= k; }
   if (R.state === 'circle') {
     R.face = Math.atan2(nx, nz);
-    const want = 2.35, radial = Math.max(-1, Math.min(1, (dist - want) * 1.6));
-    let vx = nx * radial * 1.7 + -nz * R.side * 1.15, vz = nz * radial * 1.7 + nx * R.side * 1.15;
+    // Hold the centre side of the player, so backing off walks them into the tape.
+    const pr = Math.hypot(P.x, P.z), w = Math.min(1, pr / 1.5);
+    let ux = -nx * (1 - w) + (pr > 0.01 ? -P.x / pr : 0) * w, uz = -nz * (1 - w) + (pr > 0.01 ? -P.z / pr : 0) * w;
+    const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;
+    const tx = P.x + ux * TUNE.want, tz = P.z + uz * TUNE.want;
+    const gx = tx - R.x, gz = tz - R.z, gl = Math.hypot(gx, gz) || 0.001;
+    const sp = Math.min(R.giveT > 0 ? TUNE.giveSpeed : TUNE.press, gl * 2.2);
+    let vx = (gx / gl) * sp + -nz * R.side * TUNE.strafe, vz = (gz / gl) * sp + nx * R.side * TUNE.strafe;
+    if (R.giveT > 0) { vx = -nx * TUNE.giveSpeed + -nz * R.side * 1.4; vz = -nz * TUNE.giveSpeed + nx * R.side * 1.4; R.giveT -= dt; }
     const rr = Math.hypot(R.x, R.z);
-    if (rr > RING - 1.1) { const push = (rr - (RING - 1.1)) * 3; vx -= (R.x / rr) * push; vz -= (R.z / rr) * push; }
+    if (rr > RING - 1.1) { const push = (rr - (RING - 1.1)) * 4; vx -= (R.x / rr) * push; vz -= (R.z / rr) * push; }
     R.x += vx * dt; R.z += vz * dt;
     R.sideT -= dt; if (R.sideT <= 0) { R.side *= -1; R.sideT = 1.2 + Math.random() * 2.2; }
-    if (dist < 3.1) R.attack -= dt;
-    if (R.attack <= 0) { R.state = 'windup'; R.t = 0.62; }
+    // Read a rush: when the player closes fast, either stop-hit or give ground. One read per approach.
+    if (dist > TUNE.readOut) R.read = false;
+    if (!R.read && dist < TUNE.readIn && closing > 1.5) {
+      R.read = true;
+      if (Math.random() < TUNE.stopHit) { R.state = 'windup'; R.t = TUNE.quickWind; R.quick = true; R.dirX = nx; R.dirZ = nz; R.track = TUNE.trackMin; }
+      else { R.giveT = 0.45; R.attack = Math.min(R.attack, 0.35); }
+    }
+    if (dist < TUNE.range) R.attack -= dt;
+    if (R.state === 'circle' && R.attack <= 0 && R.giveT <= 0) {
+      R.state = 'windup'; R.t = TUNE.wind; R.quick = false;
+      R.lead = Math.random() < TUNE.lead; R.feint = Math.random() < TUNE.feint;
+      R.track = TUNE.trackMin + Math.random() * (TUNE.trackMax - TUNE.trackMin);   // some thrusts follow better than others
+    }
   } else if (R.state === 'windup') {
     R.t -= dt;
-    if (R.t > 0.22) { R.face = Math.atan2(nx, nz); R.dirX = nx; R.dirZ = nz; }  // tracks, then commits
-    if (R.t <= 0) { R.state = 'lunge'; R.t = 0.17; }
+    const lock = R.quick ? 0.08 : TUNE.lock;
+    if (R.t > lock) {   // tracks, then commits
+      let ax = dx, az = dz;
+      if (R.lead && !R.quick) { const lt = lock + 0.17; ax += R.pvx * lt; az += R.pvz * lt; }
+      const al = Math.hypot(ax, az) || 0.001;
+      R.dirX = ax / al; R.dirZ = az / al; R.reach = al; R.face = Math.atan2(R.dirX, R.dirZ);
+    }
+    else bend(nx, nz, dt);
+    if (R.t <= 0 && R.feint && !R.quick) {
+      // a feint: pull the thrust, then go again at once on a fresh line
+      R.feint = false; R.lead = true; R.t = TUNE.reWind;
+    } else if (R.t <= 0) {
+      R.state = 'lunge'; R.t = R.quick ? 0.12 : 0.17; R.lt = R.t;
+      R.ld = R.quick ? Math.max(0.2, Math.min(0.9, R.reach - 1.0)) : Math.max(1.4, Math.min(TUNE.maxLunge, R.reach - 0.9));
+    }
   } else if (R.state === 'lunge') {
     const k = Math.min(dt, R.t);
-    R.x += R.dirX * (1.4 / 0.17) * k; R.z += R.dirZ * (1.4 / 0.17) * k; R.t -= k;
+    bend(nx, nz, k);
+    R.x += R.dirX * (R.ld / R.lt) * k; R.z += R.dirZ * (R.ld / R.lt) * k; R.t -= k;
     const ex = P.x - R.x, ez = P.z - R.z, ed = Math.hypot(ex, ez) || 0.001;
     const ang = Math.acos(Math.max(-1, Math.min(1, (ex * R.dirX + ez * R.dirZ) / ed)));
     // the blade reaches about 1.3 m along the committed line; dead centre is a body tag
     const lands = (R.t <= 0 && ed < 1.3 && ang < 0.45) || (ed < 0.85 && ang < 0.6);
-    if (lands) { award('rival', ang < 0.17 ? 'body' : 'limb', ang < 0.17 ? 3 : 1); R.state = 'recover'; R.t = 0.75; }
-    else if (R.t <= 0) { R.state = 'recover'; R.t = 0.75; }
+    const rec = R.quick ? TUNE.quickRecover : TUNE.recover;
+    if (lands) { award('rival', ang < 0.17 ? 'body' : 'limb', ang < 0.17 ? 3 : 1); R.state = 'recover'; R.t = rec; }
+    else if (R.t <= 0) { R.state = 'recover'; R.t = rec; }
   } else if (R.state === 'recover') {
     R.t -= dt;
     R.face = Math.atan2(nx, nz);
-    if (R.t <= 0) { R.state = 'circle'; R.attack = 1.1 + Math.random() * 1.5; }
+    // after the first beat of a miss it springs back out of reach, so the reply has to be quick
+    if (R.t < (R.quick ? TUNE.quickRecover : TUNE.recover) - TUNE.stuck) {
+      let vx = -nx * TUNE.spring, vz = -nz * TUNE.spring; const rr = Math.hypot(R.x, R.z);
+      if (rr > RING - 0.8) { vx = -nz * R.side * TUNE.spring; vz = nx * R.side * TUNE.spring; const push = (rr - (RING - 0.8)) * 4; vx -= (R.x / rr) * push; vz -= (R.z / rr) * push; }
+      R.x += vx * dt; R.z += vz * dt;
+    }
+    if (R.t <= 0) { R.state = 'circle'; R.attack = 0.9 + Math.random() * 1.3; R.read = false; }
   }
 }
 
@@ -336,9 +419,9 @@ function poseRival(dt) {
   rival.root.position.set(R.x, 0, R.z);
   rival.root.rotation.y = R.face;
   let aim = -1.05, lean = 0, glow = 0;
-  if (R.state === 'windup') { const k = 1 - R.t / 0.62; aim = -1.05 + 0.35 * k; lean = -0.1 * k; glow = k; }
+  if (R.state === 'windup') { const k = Math.max(0, 1 - R.t / (R.quick ? TUNE.quickWind : TUNE.wind)); aim = -1.05 + 0.35 * k; lean = -0.1 * k; glow = R.t <= (R.quick ? 0.08 : TUNE.lock) ? 1.4 : k * 0.75; }   // white-hot arm: the line is committed
   else if (R.state === 'lunge') { aim = -1.5; lean = 0.32; glow = 1; }
-  else if (R.state === 'recover') { const k = R.t / 0.75; aim = -1.05 - 0.45 * k; lean = 0.32 * k; }
+  else if (R.state === 'recover') { const k = Math.min(1, R.t / TUNE.recover); aim = -1.05 - 0.45 * k; lean = 0.32 * k; }
   rival.arm.rotation.x += (aim - rival.arm.rotation.x) * Math.min(1, dt * 22);
   rival.root.rotation.x += (lean - rival.root.rotation.x) * Math.min(1, dt * 18);
   rival.edge.material.uniforms.uT.value = 0.8 + 0.2 * glow;
@@ -352,6 +435,7 @@ let last = performance.now();
 function tick(now) {
   const real = Math.min(0.05, (now - last) / 1000); last = now;
   if (!G.manual) step(real);   // playtests drive step() themselves
+  if (Math.ceil(G.left) !== G.shown) hud();
   postMat.uniforms.uTime.value = (now % 1000) / 10;
   ui.fill.style.width = Math.round(Math.max(0.04, G.ts) * 100) + '%';
   ui.read.textContent = G.ts > 0.6 ? 'Live' : G.ts > 0.12 ? 'Slow' : 'Still';
@@ -388,6 +472,7 @@ function step(real) {
     G.look = Math.max(0, G.look - real * 5);
     const dt = real * G.ts;
     G.clock += dt;
+    if (!G.sudden) { G.left -= dt; if (G.left <= 0) { G.left = 0; timeUp(); } }
     if (G.mode === 'play') rivalStep(dt);
     poseRival(dt);
     // keep the two bodies from overlapping
@@ -432,4 +517,4 @@ resetPositions();
 requestAnimationFrame(tick);
 
 // For automated checks.
-window.__tkf = { G, P, R, keys, step, startMatch, strike, award, RING, REACH, EYE };
+window.__tkf = { G, P, R, TUNE, keys, step, startMatch, strike, award, RING, REACH, EYE };
