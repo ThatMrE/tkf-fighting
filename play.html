@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TKF. Thermal Sparring (mock-up)</title>
+  <meta name="description" content="A first-person mock-up of Taser Knife Fighting. Time moves when you move. Tag the right zone, stay in the circle.">
+  <meta name="theme-color" content="#07041A">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    html, body { height: 100%; overflow: hidden; background: var(--cold); }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .hud { position: fixed; inset: 0; pointer-events: none; color: var(--ink); font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.12em; }
+    .hud__top { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+    .hud__brand { font-weight: 700; font-size: 0.875rem; color: var(--ink-soft); }
+    .hud__brand b { font: 400 1.6rem/1 var(--font-display); color: var(--amber); letter-spacing: 0.04em; margin-right: 10px; }
+    .score { text-align: center; }
+    .score__row { display: flex; align-items: baseline; gap: 18px; justify-content: center; font: 400 3.4rem/0.9 var(--font-display); letter-spacing: 0.03em; }
+    .score__row small { font: 700 0.8125rem/1 var(--font-label); letter-spacing: 0.14em; color: var(--ink-soft); }
+    .score__row .you { color: var(--amber); }
+    .score__meta { margin-top: 8px; font-weight: 700; font-size: 0.8125rem; color: var(--ink-soft); }
+    .zones { list-style: none; width: 210px; border-left: 10px solid; border-image: linear-gradient(180deg, var(--white-hot), var(--amber) 22%, var(--orange) 40%, var(--rose) 62%, var(--magenta) 80%, var(--violet)) 1; }
+    .zones li { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 12px; background: rgba(7, 4, 26, 0.72); border-bottom: 1px solid rgba(243, 238, 255, 0.2); font: 400 1.35rem/1 var(--font-display); }
+    .zones li:last-child { border-bottom: 0; }
+    .zones li span { font: 700 0.8125rem/1 var(--font-label); letter-spacing: 0.12em; }
+    .zones li.is-hit { background: var(--amber); color: var(--coal); }
+    .zones li.is-dq { background: var(--white-hot); color: var(--blood); }
+    .cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+      background: linear-gradient(var(--white-hot), var(--white-hot)) center / 2px 100% no-repeat, linear-gradient(var(--white-hot), var(--white-hot)) center / 100% 2px no-repeat; opacity: 0.85; }
+    .msg { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 16px 28px 18px; background: rgba(7, 4, 26, 0.86); text-align: center; font: 400 clamp(2.2rem, 5vw, 4rem)/1 var(--font-display); letter-spacing: 0.03em; color: var(--white-hot); white-space: nowrap; opacity: 0; transition: opacity 0.15s linear; }
+    .msg.is-on { opacity: 1; }
+    .msg small { display: block; margin-top: 10px; font: 700 0.9375rem/1.2 var(--font-label); letter-spacing: 0.14em; color: var(--ink); }
+    .time { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 0.8125rem; }
+    .time__bar { flex: 1; height: 6px; background: rgba(243, 238, 255, 0.16); }
+    .time__bar i { display: block; height: 100%; width: 4%; background: var(--ramp); }
+    .flash { position: absolute; inset: 0; background: var(--white-hot); opacity: 0; }
+    .over { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(7, 4, 26, 0.86); color: var(--ink); overflow-y: auto; }
+    .over[hidden] { display: none; }
+    .over__in { width: min(680px, 100%); }
+    .over h1 { font: 400 clamp(3rem, 8vw, 5.5rem)/0.92 var(--font-display); letter-spacing: 0.02em; }
+    .over h1 span { color: var(--amber); }
+    .over .lead { margin-top: 18px; }
+    .keys { list-style: none; margin-top: 26px; border-top: 2px solid var(--ink); }
+    .keys li { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 12px 0; border-bottom: 1px solid rgba(243, 238, 255, 0.28); }
+    .keys b { font: 700 0.9375rem/1.3 var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
+    .over .actions { margin-top: 28px; }
+    .over .note { margin-top: 22px; }
+    @media (max-width: 720px) { .zones { display: none; } .score__row { font-size: 2.4rem; } .keys li { grid-template-columns: 1fr; gap: 4px; } }
+  </style>
+</head>
+<body>
+<canvas id="game" aria-label="First-person view of a TKF circle, rendered as a thermal camera feed."></canvas>
+
+<div class="hud" id="hud" hidden>
+  <div class="hud__top">
+    <p class="hud__brand"><b>TKF</b>Thermal sparring</p>
+    <div class="score">
+      <p class="score__row"><small>You</small><span class="you" id="s-you">0</span><span>:</span><span id="s-rival">0</span><small>Rival</small></p>
+      <p class="score__meta" id="s-meta">Round 1 of 3. First to 3.</p>
+    </div>
+    <ul class="zones" id="zones">
+      <li data-zone="head"><b>Head</b><span>DQ</span></li>
+      <li data-zone="body"><b>Body</b><span>3 pts</span></li>
+      <li data-zone="limb"><b>Limb</b><span>1 pt</span></li>
+      <li data-zone="ring"><b>Ring-out</b><span>1 pt</span></li>
+    </ul>
+  </div>
+  <div class="cross"></div>
+  <p class="msg" id="msg" aria-live="assertive"></p>
+  <div class="time"><span>Time moves when you move</span><div class="time__bar"><i id="time-fill"></i></div><span id="time-read">Still</span></div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<div class="over" id="over">
+  <div class="over__in">
+    <h1 id="o-title">Step into <span>the circle.</span></h1>
+    <p class="lead" id="o-lead">A first-person mock-up of a TKF bout. Time only moves when you do, so stand still, read your rival, then commit.</p>
+    <ul class="keys" id="o-keys">
+      <li><b>W A S D</b><span>Move. Moving runs the clock.</span></li>
+      <li><b>Mouse</b><span>Look. Looking nudges the clock.</span></li>
+      <li><b>Click</b><span>Lunge with the blade. Where it lands is the score.</span></li>
+      <li><b>Body 3. Limb 1.</b><span>Ring-out is 1 to whoever stayed in. Tag the head and you are disqualified from the round.</span></li>
+      <li><b>Format</b><span>First to 3 points wins the round. Best of 3 rounds.</span></li>
+    </ul>
+    <div class="actions">
+      <button class="btn" id="start" type="button">Start the bout</button>
+      <a class="btn btn--line" href="/rules.html">Read the rulebook</a>
+    </div>
+    <p class="note" id="o-note">// Mock-up. Thermal render, not a recording. Needs a keyboard and mouse.</p>
+  </div>
+</div>
+
+<script type="module" src="/play.js"></script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+/* TKF thermal sparring. A first-person mock-up of a bout.
+   The scene is drawn as grayscale "temperature" at low resolution, then a
+   second pass maps it through the same banded ramp the rest of the site uses.
+   Time runs only while the player moves, looks or lunges. */
+import * as THREE from '/assets/vendor/three.module.min.js';
+
+const RING = 4.2;          // circle radius, metres
+const EYE = 1.62;
+const REACH = 1.9;         // player lunge reach
+const IDLE = 0.035;        // time scale while standing still
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('game');
+const ui = {
+  hud: $('hud'), over: $('over'), start: $('start'), title: $('o-title'), lead: $('o-lead'), keys: $('o-keys'),
+  you: $('s-you'), rival: $('s-rival'), meta: $('s-meta'), msg: $('msg'), fill: $('time-fill'), read: $('time-read'),
+  flash: $('flash'), zones: $('zones')
+};
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0.055, 0.055, 0.055);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 120);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+const HEAT_VERT = `
+  varying vec3 vN; varying vec3 vV;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }`;
+// Core runs hotter than skin: surfaces facing the camera read warmer than edges.
+const HEAT_FRAG = `
+  uniform float uT; uniform float uH;
+  varying vec3 vN; varying vec3 vV;
+  void main() {
+    float f = pow(clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 0.7);
+    float t = uT * mix(0.58, 1.0, f) + uH;
+    gl_FragColor = vec4(vec3(clamp(t, 0.0, 1.0)), 1.0);
+  }`;
+function heatMat(temp) {
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: temp }, uH: { value: 0 } }, vertexShader: HEAT_VERT, fragmentShader: HEAT_FRAG });
+}
+
+// Floor: a metre grid, with the circle as tape.
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(160, 160),
+  new THREE.ShaderMaterial({
+    uniforms: { uR: { value: RING }, uCam: { value: new THREE.Vector3() } },
+    vertexShader: `varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `
+      uniform float uR; uniform vec3 uCam; varying vec3 vP;
+      void main() {
+        vec2 p = vP.xz;
+        vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p);
+        float line = 1.0 - clamp(min(g.x, g.y), 0.0, 1.0);
+        float d = distance(p, uCam.xz);
+        float r = length(p);
+        float t = 0.075 + line * 0.24 * exp(-d * 0.045);
+        if (r < uR) t += 0.025;
+        float tape = 1.0 - smoothstep(0.035, 0.07, abs(r - uR));
+        t = max(t, tape * 0.56);
+        gl_FragColor = vec4(vec3(t), 1.0);
+      }`
+  })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+// Post pass: temperature -> banded false colour.
+const rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+const postScene = new THREE.Scene();
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const postMat = new THREE.ShaderMaterial({
+  uniforms: { tMap: { value: rt.texture }, uTime: { value: 0 }, uFlash: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tMap; uniform float uTime; uniform float uFlash; varying vec2 vUv;
+    vec3 ramp(float t) {
+      vec3 c[9]; float p[9];
+      c[0] = vec3(7., 4., 26.); p[0] = 0.0;
+      c[1] = vec3(20., 9., 70.); p[1] = 0.13;
+      c[2] = vec3(58., 13., 138.); p[2] = 0.28;
+      c[3] = vec3(140., 19., 150.); p[3] = 0.44;
+      c[4] = vec3(209., 31., 92.); p[4] = 0.58;
+      c[5] = vec3(238., 59., 36.); p[5] = 0.70;
+      c[6] = vec3(245., 133., 28.); p[6] = 0.82;
+      c[7] = vec3(245., 197., 24.); p[7] = 0.92;
+      c[8] = vec3(255., 247., 207.); p[8] = 1.0;
+      vec3 o = c[8];
+      for (int i = 0; i < 8; i++) {
+        if (t >= p[i] && t <= p[i + 1]) o = mix(c[i], c[i + 1], (t - p[i]) / (p[i + 1] - p[i]));
+      }
+      return o / 255.0;
+    }
+    float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      float t = texture2D(tMap, vUv).r;
+      t += (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.02 + uFlash * 0.5;
+      t = floor(clamp(t, 0.0, 1.0) * 22.0 + 0.5) / 22.0;
+      gl_FragColor = vec4(ramp(t), 1.0);
+    }`,
+  depthTest: false, depthWrite: false
+});
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  const rh = Math.min(420, h), rw = Math.round(rh * w / h);
+  rt.setSize(rw, rh);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+// ---------------------------------------------------------------- figures
+function capsule(r, len) { return new THREE.CapsuleGeometry(r, len, 4, 10); }
+
+function buildRival() {
+  const root = new THREE.Group();
+  const parts = [];
+  function part(geo, temp, zone, parent, x, y, z) {
+    const m = new THREE.Mesh(geo, heatMat(temp));
+    m.position.set(x, y, z); m.userData.zone = zone; m.userData.base = temp;
+    (parent || root).add(m);
+    if (zone) parts.push(m);
+    return m;
+  }
+  part(capsule(0.17, 0.4), 0.9, 'body', null, 0, 1.24, 0);
+  part(capsule(0.12, 0.1), 0.86, 'body', null, 0, 0.94, 0).rotation.z = Math.PI / 2;
+  part(new THREE.SphereGeometry(0.125, 16, 12), 0.96, 'head', null, 0, 1.69, 0.01);
+  part(capsule(0.055, 0.05), 0.9, 'head', null, 0, 1.53, 0);
+  [-1, 1].forEach((s) => {
+    part(capsule(0.088, 0.34), 0.76, 'limb', null, s * 0.11, 0.7, s * 0.05);
+    part(capsule(0.07, 0.36), 0.64, 'limb', null, s * 0.12, 0.24, s * 0.06);
+    part(capsule(0.06, 0.1), 0.5, 'limb', null, s * 0.12, 0.04, s * 0.06 + 0.07).rotation.x = Math.PI / 2;
+  });
+  // off arm, tucked
+  const off = new THREE.Group(); off.position.set(-0.25, 1.45, 0); off.rotation.x = -0.35; root.add(off);
+  part(capsule(0.06, 0.24), 0.7, 'limb', off, 0, -0.17, 0);
+  part(capsule(0.05, 0.24), 0.62, 'limb', off, 0, -0.47, 0.06).rotation.x = -0.5;
+  // blade arm: points along -Y of its group, rotated forward
+  const arm = new THREE.Group(); arm.position.set(0.25, 1.45, 0.02); root.add(arm);
+  const upper = part(capsule(0.062, 0.24), 0.72, 'limb', arm, 0, -0.17, 0);
+  const fore = part(capsule(0.052, 0.26), 0.66, 'limb', arm, 0, -0.48, 0);
+  part(new THREE.SphereGeometry(0.06, 10, 8), 0.7, 'limb', arm, 0, -0.66, 0);
+  const blade = part(new THREE.BoxGeometry(0.035, 0.36, 0.012), 0.42, null, arm, 0, -0.9, 0);
+  const edge = part(new THREE.BoxGeometry(0.008, 0.34, 0.016), 0.8, null, arm, 0.02, -0.9, 0);
+  return { root, parts, arm, upper, fore, blade, edge };
+}
+const rival = buildRival();
+rival.root.rotation.order = 'YXZ';
+scene.add(rival.root);
+
+// The player's own blade, in the lower right of the view.
+const hand = new THREE.Group();
+hand.position.set(0.3, -0.3, -0.5);
+camera.add(hand);
+(function buildHand() {
+  const grip = new THREE.Mesh(capsule(0.03, 0.12), heatMat(0.8)); grip.rotation.x = Math.PI / 2; grip.position.z = 0.05; hand.add(grip);
+  const fist = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), heatMat(0.74)); fist.position.set(0.01, -0.02, 0.07); hand.add(fist);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.04, 0.36), heatMat(0.42)); blade.position.z = -0.22; hand.add(blade);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.008, 0.34), heatMat(0.86)); edge.position.set(0, -0.022, -0.22); hand.add(edge);
+  hand.rotation.set(0.12, 0.2, 0);
+})();
+
+// ---------------------------------------------------------------- state
+const keys = new Set();
+const P = { x: 0, z: 0, yaw: 0, pitch: 0, strike: 0, cool: 0, hitDone: false };
+const R = { x: 0, z: 0, face: 0, state: 'circle', t: 0, attack: 1.6, side: 1, sideT: 2, dirX: 0, dirZ: 1, recoil: 0, rx: 0, rz: 0 };
+const G = { mode: 'menu', you: 0, rival: 0, round: 1, wonYou: 0, wonRival: 0, ts: IDLE, look: 0, hold: 0, flash: 0, clock: 0, locked: false, lookAfter: 0 };
+
+function resetPositions() {
+  P.x = 0; P.z = 1.7; P.yaw = 0; P.pitch = -0.04; P.strike = 0; P.cool = 0.3;
+  R.x = 0; R.z = -1.7; R.state = 'circle'; R.t = 0; R.attack = 1.2 + Math.random() * 0.8; R.recoil = 0;
+  rival.parts.forEach((m) => { m.material.uniforms.uH.value = 0; });
+}
+function setMsg(big, small) {
+  ui.msg.innerHTML = '';
+  if (!big) { ui.msg.classList.remove('is-on'); return; }
+  ui.msg.append(big);
+  if (small) { const s = document.createElement('small'); s.textContent = small; ui.msg.append(s); }
+  ui.msg.classList.add('is-on');
+}
+function markZone(zone, dq) {
+  ui.zones.querySelectorAll('li').forEach((li) => {
+    li.classList.toggle('is-hit', !dq && li.dataset.zone === zone);
+    li.classList.toggle('is-dq', !!dq && li.dataset.zone === zone);
+  });
+}
+function hud() {
+  ui.you.textContent = G.you; ui.rival.textContent = G.rival;
+  ui.meta.textContent = 'Round ' + G.round + ' of 3. First to 3. Rounds ' + G.wonYou + ' to ' + G.wonRival + '.';
+}
+
+const ZONE_NAME = { body: 'Body', limb: 'Limb', ring: 'Ring-out', head: 'Head' };
+// who: 'you' or 'rival' scores. dq: the player tagged the head.
+function award(who, zone, pts, dq) {
+  if (G.mode !== 'play') return;
+  G.mode = 'point'; G.hold = 1.5;
+  if (dq) {
+    G.rival = 3; markZone('head', true);
+    setMsg('Disqualified.', 'Head contact. The round goes to your rival.');
+  } else {
+    if (who === 'you') G.you += pts; else G.rival += pts;
+    markZone(zone, false);
+    const pt = pts === 1 ? '1 point' : pts + ' points';
+    setMsg(ZONE_NAME[zone] + (zone === 'ring' ? '.' : ' tag.'), pt + (who === 'you' ? ' to you.' : ' to your rival.'));
+  }
+  if (who === 'rival' || dq) G.flash = 1;
+  hud();
+}
+function afterPoint() {
+  if (G.you >= 3 || G.rival >= 3) {
+    if (G.you >= 3 && G.rival < 3) G.wonYou++; else G.wonRival++;
+    if (G.wonYou === 2 || G.wonRival === 2) { endMatch(); return; }
+    G.round++; G.you = 0; G.rival = 0;
+    G.mode = 'point'; G.hold = 1.3; hud(); resetPositions(); markZone(null);
+    setMsg('Round ' + G.round + '.', 'Blade check. Salute. Return to center.');
+    G.nextIsPlay = true;
+    return;
+  }
+  resetPositions(); markZone(null); setMsg(null); G.mode = 'play';
+}
+function endMatch() {
+  G.mode = 'menu';
+  const won = G.wonYou === 2;
+  ui.title.innerHTML = won ? 'You take <span>the bout.</span>' : 'Your rival takes <span>the bout.</span>';
+  ui.lead.textContent = (won ? 'Rounds ' + G.wonYou + ' to ' + G.wonRival + '. ' : 'Rounds ' + G.wonRival + ' to ' + G.wonYou + '. ') + 'The real thing has a referee, a crowd and a blade in your hand.';
+  ui.start.textContent = 'Fight again';
+  ui.keys.hidden = true;
+  ui.over.hidden = false; ui.hud.hidden = true; setMsg(null);
+  if (document.pointerLockElement) document.exitPointerLock();
+  ui.start.focus();
+}
+function startMatch() {
+  G.you = 0; G.rival = 0; G.round = 1; G.wonYou = 0; G.wonRival = 0; G.nextIsPlay = false;
+  resetPositions(); markZone(null); hud();
+  ui.over.hidden = true; ui.hud.hidden = false;
+  G.mode = 'point'; G.hold = 1.3; G.nextIsPlay = true;
+  setMsg('Round 1.', 'Blade check. Salute.');
+  if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no lock: mouse still looks */ } }
+}
+function resume() {
+  ui.over.hidden = true; G.mode = G.paused || 'play'; G.paused = null;
+  if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } }
+}
+
+// ---------------------------------------------------------------- input
+ui.start.addEventListener('click', () => { if (G.paused) resume(); else startMatch(); });
+window.addEventListener('keydown', (e) => { keys.add(e.code); if (G.mode === 'play' && e.code === 'Space') { e.preventDefault(); strike(); } });
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+document.addEventListener('pointerlockchange', () => {
+  const now = document.pointerLockElement === canvas;
+  if (G.locked && !now && (G.mode === 'play' || G.mode === 'point')) {
+    G.paused = G.mode; G.mode = 'menu';
+    ui.title.innerHTML = 'Paused. <span>Hold.</span>';
+    ui.lead.textContent = 'The clock is stopped. Step back in when ready.';
+    ui.start.textContent = 'Resume the bout'; ui.keys.hidden = false; ui.over.hidden = false; ui.start.focus();
+  }
+  G.locked = now; G.lookAfter = performance.now() + 180;
+});
+window.addEventListener('mousemove', (e) => {
+  if (G.mode !== 'play' && G.mode !== 'point') return;
+  const dx = e.movementX || 0, dy = e.movementY || 0;
+  // browsers can report one huge jump when the pointer is captured; drop it
+  if (performance.now() < G.lookAfter || Math.abs(dx) > 160 || Math.abs(dy) > 160) return;
+  P.yaw -= dx * 0.0023; P.pitch = Math.max(-0.9, Math.min(0.9, P.pitch - dy * 0.0023));
+  G.look = Math.min(1, G.look + (Math.abs(dx) + Math.abs(dy)) * 0.006);
+});
+canvas.addEventListener('mousedown', (e) => { if (e.button === 0 && G.mode === 'play') strike(); });
+
+function strike() {
+  if (P.cool > 0 || P.strike > 0) return;
+  P.strike = 0.3; P.cool = 0.62; P.hitDone = false;
+}
+
+const ray = new THREE.Raycaster();
+function resolveStrike() {
+  rival.root.updateMatrixWorld(true);
+  ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+  ray.far = REACH;
+  const hit = ray.intersectObjects(rival.parts, false)[0];
+  if (!hit) return;
+  const zone = hit.object.userData.zone;
+  hit.object.material.uniforms.uH.value = 0.6;
+  // a landed tag knocks the rival back a step
+  const dx = R.x - P.x, dz = R.z - P.z, d = Math.hypot(dx, dz) || 1;
+  R.recoil = 0.22; R.rx = dx / d; R.rz = dz / d;
+  if (zone === 'head') award('rival', 'head', 0, true);
+  else award('you', zone, zone === 'body' ? 3 : 1);
+}
+
+// ---------------------------------------------------------------- rival AI
+function rivalStep(dt) {
+  const dx = P.x - R.x, dz = P.z - R.z, dist = Math.hypot(dx, dz) || 0.001;
+  const nx = dx / dist, nz = dz / dist;
+  if (R.recoil > 0) { const k = Math.min(dt, R.recoil); R.x += R.rx * 3.4 * k; R.z += R.rz * 3.4 * k; R.recoil -= k; }
+  if (R.state === 'circle') {
+    R.face = Math.atan2(nx, nz);
+    const want = 2.35, radial = Math.max(-1, Math.min(1, (dist - want) * 1.6));
+    let vx = nx * radial * 1.7 + -nz * R.side * 1.15, vz = nz * radial * 1.7 + nx * R.side * 1.15;
+    const rr = Math.hypot(R.x, R.z);
+    if (rr > RING - 1.1) { const push = (rr - (RING - 1.1)) * 3; vx -= (R.x / rr) * push; vz -= (R.z / rr) * push; }
+    R.x += vx * dt; R.z += vz * dt;
+    R.sideT -= dt; if (R.sideT <= 0) { R.side *= -1; R.sideT = 1.2 + Math.random() * 2.2; }
+    if (dist < 3.1) R.attack -= dt;
+    if (R.attack <= 0) { R.state = 'windup'; R.t = 0.62; }
+  } else if (R.state === 'windup') {
+    R.t -= dt;
+    if (R.t > 0.22) { R.face = Math.atan2(nx, nz); R.dirX = nx; R.dirZ = nz; }  // tracks, then commits
+    if (R.t <= 0) { R.state = 'lunge'; R.t = 0.17; }
+  } else if (R.state === 'lunge') {
+    const k = Math.min(dt, R.t);
+    R.x += R.dirX * (1.4 / 0.17) * k; R.z += R.dirZ * (1.4 / 0.17) * k; R.t -= k;
+    const ex = P.x - R.x, ez = P.z - R.z, ed = Math.hypot(ex, ez) || 0.001;
+    const ang = Math.acos(Math.max(-1, Math.min(1, (ex * R.dirX + ez * R.dirZ) / ed)));
+    // the blade reaches about 1.3 m along the committed line; dead centre is a body tag
+    const lands = (R.t <= 0 && ed < 1.3 && ang < 0.45) || (ed < 0.85 && ang < 0.6);
+    if (lands) { award('rival', ang < 0.17 ? 'body' : 'limb', ang < 0.17 ? 3 : 1); R.state = 'recover'; R.t = 0.75; }
+    else if (R.t <= 0) { R.state = 'recover'; R.t = 0.75; }
+  } else if (R.state === 'recover') {
+    R.t -= dt;
+    R.face = Math.atan2(nx, nz);
+    if (R.t <= 0) { R.state = 'circle'; R.attack = 1.1 + Math.random() * 1.5; }
+  }
+}
+
+function poseRival(dt) {
+  rival.root.position.set(R.x, 0, R.z);
+  rival.root.rotation.y = R.face;
+  let aim = -1.05, lean = 0, glow = 0;
+  if (R.state === 'windup') { const k = 1 - R.t / 0.62; aim = -1.05 + 0.35 * k; lean = -0.1 * k; glow = k; }
+  else if (R.state === 'lunge') { aim = -1.5; lean = 0.32; glow = 1; }
+  else if (R.state === 'recover') { const k = R.t / 0.75; aim = -1.05 - 0.45 * k; lean = 0.32 * k; }
+  rival.arm.rotation.x += (aim - rival.arm.rotation.x) * Math.min(1, dt * 22);
+  rival.root.rotation.x += (lean - rival.root.rotation.x) * Math.min(1, dt * 18);
+  rival.edge.material.uniforms.uT.value = 0.8 + 0.2 * glow;
+  rival.fore.material.uniforms.uT.value = rival.fore.userData.base + 0.28 * glow;
+  rival.upper.material.uniforms.uT.value = rival.upper.userData.base + 0.2 * glow;
+  rival.parts.forEach((m) => { const u = m.material.uniforms.uH; if (u.value > 0) u.value = Math.max(0, u.value - dt * 0.45); });
+}
+
+// ---------------------------------------------------------------- loop
+let last = performance.now();
+function tick(now) {
+  const real = Math.min(0.05, (now - last) / 1000); last = now;
+
+  if (G.mode === 'play') {
+    // player moves in real time; everything else moves in scaled time
+    let mx = 0, mz = 0;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) mz -= 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) mz += 1;
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
+    const moving = mx || mz ? 1 : 0;
+    if (moving) {
+      const l = Math.hypot(mx, mz), s = Math.sin(P.yaw), c = Math.cos(P.yaw), sp = 3.1 * real / l;
+      P.x += (mx * c + mz * s) * sp; P.z += (-mx * s + mz * c) * sp;
+    }
+    if (P.strike > 0) {
+      P.strike -= real;
+      if (!P.hitDone && P.strike < 0.17) { P.hitDone = true; resolveStrike(); }
+    }
+    if (P.cool > 0) P.cool -= real;
+    const target = Math.max(IDLE, moving, G.look * 0.7, P.strike > 0 ? 1 : 0);
+    G.ts += (target - G.ts) * Math.min(1, real * 14);
+    G.look = Math.max(0, G.look - real * 5);
+    const dt = real * G.ts;
+    G.clock += dt;
+    if (G.mode === 'play') rivalStep(dt);
+    poseRival(dt);
+    // keep the two bodies from overlapping
+    const ox = P.x - R.x, oz = P.z - R.z, od = Math.hypot(ox, oz);
+    if (od < 0.6 && od > 0.001) { P.x += (ox / od) * (0.6 - od); P.z += (oz / od) * (0.6 - od); }
+    if (G.mode === 'play') {
+      if (Math.hypot(P.x, P.z) > RING) award('rival', 'ring', 1);
+      else if (Math.hypot(R.x, R.z) > RING) award('you', 'ring', 1);
+    }
+  } else if (G.mode === 'point') {
+    G.ts += (IDLE - G.ts) * Math.min(1, real * 8);
+    poseRival(real * 0.25);
+    G.hold -= real;
+    if (G.hold <= 0) {
+      if (G.nextIsPlay) { G.nextIsPlay = false; setMsg(null); G.mode = 'play'; }
+      else afterPoint();
+    }
+  } else {
+    // menu: slow orbit of the circle
+    G.clock += real * 0.2;
+    if (!G.paused) {
+      R.x = 0; R.z = 0; R.face = G.clock * 0.6; R.state = 'circle';
+      poseRival(real);
+      P.x = Math.sin(G.clock * 0.35) * 3.4; P.z = Math.cos(G.clock * 0.35) * 3.4;
+      P.yaw = Math.atan2(P.x, P.z); P.pitch = -0.08;
+    }
+  }
+
+  camera.position.set(P.x, EYE, P.z);
+  camera.rotation.set(P.pitch, P.yaw, 0);
+  const sk = P.strike > 0 ? Math.sin((1 - P.strike / 0.3) * Math.PI) : 0;
+  hand.position.set(0.3 - sk * 0.2, -0.3 + sk * 0.12, -0.5 - sk * 0.5);
+  hand.visible = G.mode !== 'menu' || !!G.paused;
+  floor.material.uniforms.uCam.value.copy(camera.position);
+
+  if (G.flash > 0) G.flash = Math.max(0, G.flash - real * 2.4);
+  postMat.uniforms.uFlash.value = G.flash;
+  postMat.uniforms.uTime.value = (now % 1000) / 10;
+  ui.fill.style.width = Math.round(Math.max(0.04, G.ts) * 100) + '%';
+  ui.read.textContent = G.ts > 0.6 ? 'Live' : G.ts > 0.12 ? 'Slow' : 'Still';
+
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  requestAnimationFrame(tick);
+}
+
+resize();
+resetPositions();
+requestAnimationFrame(tick);
+
+// For automated checks.
+window.__tkf = { G, P, R, startMatch, strike, award };
