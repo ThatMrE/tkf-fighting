@@ -202,6 +202,7 @@ const ZONE_NAME = { body: 'Body', limb: 'Limb', ring: 'Ring-out', head: 'Head' }
 function award(who, zone, pts, dq) {
   if (G.mode !== 'play') return;
   G.mode = 'point'; G.hold = 1.5;
+  if (G.onPoint) G.onPoint(who, zone, pts, !!dq);
   if (dq) {
     G.rival = 3; markZone('head', true);
     setMsg('Disqualified.', 'Head contact. The round goes to your rival.');
@@ -350,6 +351,20 @@ function poseRival(dt) {
 let last = performance.now();
 function tick(now) {
   const real = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!G.manual) step(real);   // playtests drive step() themselves
+  postMat.uniforms.uTime.value = (now % 1000) / 10;
+  ui.fill.style.width = Math.round(Math.max(0.04, G.ts) * 100) + '%';
+  ui.read.textContent = G.ts > 0.6 ? 'Live' : G.ts > 0.12 ? 'Slow' : 'Still';
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  requestAnimationFrame(tick);
+}
+
+// One step of game logic, with no drawing. real: seconds of wall time.
+function step(real) {
+  camera.position.set(P.x, EYE, P.z);
+  camera.rotation.set(P.pitch, P.yaw, 0);
+  camera.updateMatrixWorld(true);
 
   if (G.mode === 'play') {
     // player moves in real time; everything else moves in scaled time
@@ -410,13 +425,6 @@ function tick(now) {
 
   if (G.flash > 0) G.flash = Math.max(0, G.flash - real * 2.4);
   postMat.uniforms.uFlash.value = G.flash;
-  postMat.uniforms.uTime.value = (now % 1000) / 10;
-  ui.fill.style.width = Math.round(Math.max(0.04, G.ts) * 100) + '%';
-  ui.read.textContent = G.ts > 0.6 ? 'Live' : G.ts > 0.12 ? 'Slow' : 'Still';
-
-  renderer.setRenderTarget(rt); renderer.render(scene, camera);
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
-  requestAnimationFrame(tick);
 }
 
 resize();
@@ -424,4 +432,4 @@ resetPositions();
 requestAnimationFrame(tick);
 
 // For automated checks.
-window.__tkf = { G, P, R, startMatch, strike, award };
+window.__tkf = { G, P, R, keys, step, startMatch, strike, award, RING, REACH, EYE };
