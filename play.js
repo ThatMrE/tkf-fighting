@@ -140,7 +140,10 @@ function resize() {
   renderer.setSize(w, h, false);
   const rh = Math.min(420, h), rw = Math.round(rh * w / h);
   rt.setSize(rw, rh);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+  camera.aspect = w / h;
+  // hold the horizontal view on a tall phone screen, so the rival does not slip off the sides
+  camera.fov = w >= h ? 72 : Math.min(100, 2 * Math.atan(Math.tan(36 * Math.PI / 180) * Math.min(1.5, h / w)) * 180 / Math.PI);
+  camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 
@@ -222,7 +225,9 @@ function markZone(zone, dq) {
 function hud() {
   ui.you.textContent = G.you; ui.rival.textContent = G.rival;
   const t = Math.ceil(G.left), clock = G.sudden ? 'Next tag wins' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-  ui.meta.textContent = 'Round ' + G.round + ' of 3. ' + clock + '. First to 3. Rounds ' + G.wonYou + ' to ' + G.wonRival + '.';
+  ui.meta.textContent = touch.on
+    ? 'Round ' + G.round + '. ' + clock + '. Rounds ' + G.wonYou + ' to ' + G.wonRival + '.'
+    : 'Round ' + G.round + ' of 3. ' + clock + '. First to 3. Rounds ' + G.wonYou + ' to ' + G.wonRival + '.';
   G.shown = t;
 }
 
@@ -289,11 +294,11 @@ function startMatch() {
   ui.over.hidden = true; ui.hud.hidden = false;
   G.mode = 'point'; G.hold = 1.3; G.nextIsPlay = true;
   setMsg('Round 1.', 'Blade check. Salute.');
-  if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no lock: mouse still looks */ } }
+  if (canvas.requestPointerLock && !touch.on) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no lock: mouse still looks */ } }
 }
 function resume() {
-  ui.over.hidden = true; G.mode = G.paused || 'play'; G.paused = null;
-  if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } }
+  ui.over.hidden = true; ui.hud.hidden = false; G.mode = G.paused || 'play'; G.paused = null;
+  if (canvas.requestPointerLock && !touch.on) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } }
 }
 
 // ---------------------------------------------------------------- input
@@ -314,22 +319,78 @@ window.addEventListener('blur', () => keys.clear());
 document.addEventListener('pointerlockchange', () => {
   const now = document.pointerLockElement === canvas;
   if (G.locked && !now && (G.mode === 'play' || G.mode === 'point')) {
-    G.paused = G.mode; G.mode = 'menu';
-    ui.title.innerHTML = 'Paused. <span>Hold.</span>';
-    ui.lead.textContent = 'The clock is stopped. Step back in when ready.';
-    ui.start.textContent = 'Resume the bout'; ui.keys.hidden = false; ui.over.hidden = false; ui.start.focus();
+    pause();
   }
   G.locked = now; G.lookAfter = performance.now() + 180;
 });
 window.addEventListener('mousemove', (e) => {
-  if (G.mode !== 'play' && G.mode !== 'point') return;
+  if ((G.mode !== 'play' && G.mode !== 'point') || fromTouch()) return;
   const dx = e.movementX || 0, dy = e.movementY || 0;
   // browsers can report one huge jump when the pointer is captured; drop it
   if (performance.now() < G.lookAfter || Math.abs(dx) > 160 || Math.abs(dy) > 160) return;
   P.yaw -= dx * 0.0023; P.pitch = Math.max(-0.9, Math.min(0.9, P.pitch - dy * 0.0023));
   G.look = Math.min(1, G.look + (Math.abs(dx) + Math.abs(dy)) * 0.006);
 });
-canvas.addEventListener('mousedown', (e) => { if (e.button === 0 && G.mode === 'play') strike(); });
+canvas.addEventListener('mousedown', (e) => { if (e.button === 0 && G.mode === 'play' && !fromTouch()) strike(); });
+
+// ---------------------------------------------------------------- touch
+// Left half of the screen is a thumb stick, the right half looks, the button lunges.
+const touch = { mx: 0, mz: 0, stickId: null, lookId: null, sx: 0, sy: 0, lx: 0, ly: 0, last: -1e9, on: false };
+const pad = { root: $('pad'), base: $('stick'), nub: $('nub'), lunge: $('lunge'), pause: $('pause') };
+const STICK_R = 56;
+function fromTouch() { return performance.now() - touch.last < 900; }   // skip the mouse events a tap also fires
+function useTouch() {
+  if (touch.on) return;
+  touch.on = true; document.documentElement.classList.add('is-touch');
+}
+function stickEnd() { touch.stickId = null; touch.mx = 0; touch.mz = 0; pad.base.classList.remove('is-on'); }
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') return;
+  touch.last = performance.now(); useTouch(); e.preventDefault();
+  if (G.mode !== 'play' && G.mode !== 'point') return;
+  if (e.clientX < window.innerWidth / 2 && touch.stickId === null) {
+    touch.stickId = e.pointerId; touch.sx = e.clientX; touch.sy = e.clientY;
+    pad.base.style.left = e.clientX + 'px'; pad.base.style.top = e.clientY + 'px';
+    pad.nub.style.transform = 'translate(0, 0)'; pad.base.classList.add('is-on');
+  } else if (touch.lookId === null) {
+    touch.lookId = e.pointerId; touch.lx = e.clientX; touch.ly = e.clientY;
+  }
+});
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'touch') return;
+  touch.last = performance.now();
+  if (e.pointerId === touch.stickId) {
+    let dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; const d = Math.hypot(dx, dy);
+    if (d > STICK_R) { dx *= STICK_R / d; dy *= STICK_R / d; }
+    pad.nub.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    const dead = 0.18, m = Math.min(1, d / STICK_R);
+    if (m < dead) { touch.mx = 0; touch.mz = 0; } else { touch.mx = dx / STICK_R; touch.mz = dy / STICK_R; }
+  } else if (e.pointerId === touch.lookId) {
+    const dx = e.clientX - touch.lx, dy = e.clientY - touch.ly; touch.lx = e.clientX; touch.ly = e.clientY;
+    if (G.mode !== 'play' && G.mode !== 'point') return;
+    P.yaw -= dx * 0.0055; P.pitch = Math.max(-0.9, Math.min(0.9, P.pitch - dy * 0.0055));
+    G.look = Math.min(1, G.look + (Math.abs(dx) + Math.abs(dy)) * 0.012);
+  }
+});
+function touchEnd(e) {
+  if (e.pointerType !== 'touch') return;
+  touch.last = performance.now();
+  if (e.pointerId === touch.stickId) stickEnd();
+  if (e.pointerId === touch.lookId) touch.lookId = null;
+}
+window.addEventListener('pointerup', touchEnd);
+window.addEventListener('pointercancel', touchEnd);
+pad.lunge.addEventListener('pointerdown', (e) => { touch.last = performance.now(); e.preventDefault(); if (G.mode === 'play') strike(); });
+function pause() {
+  if (G.mode !== 'play' && G.mode !== 'point') return;
+  G.paused = G.mode; G.mode = 'menu'; stickEnd(); touch.lookId = null; keys.clear();
+  ui.title.innerHTML = 'Paused. <span>Hold.</span>';
+  ui.lead.textContent = 'The clock is stopped. Step back in when ready.';
+  ui.start.textContent = 'Resume the bout'; ui.keys.hidden = false; ui.over.hidden = false; ui.hud.hidden = true; ui.start.focus();
+}
+pad.pause.addEventListener('click', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+if (window.matchMedia('(pointer: coarse)').matches) useTouch();
 
 function strike() {
   if (P.cool > 0 || P.strike > 0) return;
@@ -484,9 +545,11 @@ function step(real) {
     if (keys.has('KeyS') || keys.has('ArrowDown')) mz += 1;
     if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
-    const moving = mx || mz ? 1 : 0;
-    if (moving) {
-      const l = Math.hypot(mx, mz), s = Math.sin(P.yaw), c = Math.cos(P.yaw), sp = 3.1 * real / l;
+    let amount = mx || mz ? 1 : 0;
+    if (!amount && (touch.mx || touch.mz)) { mx = touch.mx; mz = touch.mz; amount = Math.min(1, Math.hypot(mx, mz)); }   // thumb stick: analog
+    const moving = amount > 0.5 ? 1 : amount;
+    if (amount) {
+      const l = Math.hypot(mx, mz), s = Math.sin(P.yaw), c = Math.cos(P.yaw), sp = 3.1 * amount * real / l;
       P.x += (mx * c + mz * s) * sp; P.z += (-mx * s + mz * c) * sp;
     }
     if (P.strike > 0) {
@@ -544,4 +607,4 @@ resetPositions();
 requestAnimationFrame(tick);
 
 // For automated checks.
-window.__tkf = { G, P, R, TUNE, LEVELS, setLevel, keys, step, startMatch, strike, award, RING, REACH, EYE };
+window.__tkf = { G, P, R, TUNE, touch, pause, LEVELS, setLevel, keys, step, startMatch, strike, award, RING, REACH, EYE };

@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="/style.css">
   <style>
     html, body { height: 100%; overflow: hidden; background: var(--cold); }
-    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+    html.is-touch, html.is-touch body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .hud { position: fixed; inset: 0; pointer-events: none; color: var(--ink); font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.12em; }
     .hud__top { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
     .hud__brand { font-weight: 700; font-size: 0.875rem; color: var(--ink-soft); }
@@ -55,6 +56,24 @@
     @media (max-width: 560px) { .level { grid-template-columns: 1fr; } }
     .over .actions { margin-top: 28px; }
     .over .note { margin-top: 22px; }
+    .pad { display: none; }
+    .is-touch .pad { display: block; }
+    .pad__stick { position: fixed; width: 132px; height: 132px; margin: -66px 0 0 -66px; border: 2px solid rgba(243, 238, 255, 0.55); border-radius: 50%; background: rgba(7, 4, 26, 0.35); opacity: 0; }
+    .pad__stick.is-on { opacity: 1; }
+    .pad__stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--amber); }
+    .pad__lunge, .pad__pause { position: absolute; pointer-events: auto; touch-action: none; font: 700 0.9375rem/1 var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    .pad__lunge { right: max(22px, env(safe-area-inset-right)); bottom: calc(64px + env(safe-area-inset-bottom)); width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--coal); background: var(--amber); color: var(--coal); }
+    .pad__lunge:active { background: var(--white-hot); }
+    .pad__pause { left: max(16px, env(safe-area-inset-left)); top: calc(52px + env(safe-area-inset-top)); min-height: 44px; padding: 0 14px; border: 2px solid rgba(243, 238, 255, 0.55); background: rgba(7, 4, 26, 0.6); color: var(--ink); }
+    .keys .for-touch, .is-touch .keys .for-keys, .is-touch .time > span:first-child { display: none; }
+    .is-touch .keys .for-touch { display: grid; }
+    .is-touch .msg { bottom: 176px; }
+    /* phones: keep the top of the screen to the score, and clear the corners for thumbs */
+    .is-touch .hud__brand, .is-touch .zones { display: none; }
+    .is-touch .hud__top { left: 96px; right: 96px; top: calc(12px + env(safe-area-inset-top)); justify-content: center; }
+    .is-touch .score__row { font-size: 2.4rem; }
+    .is-touch .score__meta { font-size: 0.75rem; letter-spacing: 0.08em; }
+    .is-touch .pad__pause { top: calc(12px + env(safe-area-inset-top)); }
     @media (max-width: 720px) { .zones { display: none; } .score__row { font-size: 2.4rem; } .keys li { grid-template-columns: 1fr; gap: 4px; } }
   </style>
   <link rel="canonical" href="https://taserknives.com/play.html">
@@ -83,6 +102,11 @@
   <p class="msg" id="msg" aria-live="assertive"></p>
   <div class="time"><span>Time moves when you move</span><div class="time__bar"><i id="time-fill"></i></div><span id="time-read">Still</span></div>
   <div class="flash" id="flash"></div>
+  <div class="pad" id="pad">
+    <div class="pad__stick" id="stick" aria-hidden="true"><i id="nub"></i></div>
+    <button class="pad__lunge" id="lunge" type="button">Lunge</button>
+    <button class="pad__pause" id="pause" type="button">Pause</button>
+  </div>
 </div>
 
 <div class="over" id="over">
@@ -90,9 +114,12 @@
     <h1 id="o-title">Step into <span>the circle.</span></h1>
     <p class="lead" id="o-lead">A first-person mock-up of a TKF bout. Time only moves when you do, so stand still, read your rival, then commit.</p>
     <ul class="keys" id="o-keys">
-      <li><b>W A S D</b><span>Move. Moving runs the clock.</span></li>
-      <li><b>Mouse</b><span>Look. Looking nudges the clock.</span></li>
-      <li><b>Click</b><span>Lunge with the blade. Where it lands is the score.</span></li>
+      <li class="for-keys"><b>W A S D</b><span>Move. Moving runs the clock.</span></li>
+      <li class="for-keys"><b>Mouse</b><span>Look. Looking nudges the clock.</span></li>
+      <li class="for-keys"><b>Click</b><span>Lunge with the blade. Where it lands is the score.</span></li>
+      <li class="for-touch"><b>Left thumb</b><span>Drag to move. Moving runs the clock.</span></li>
+      <li class="for-touch"><b>Right thumb</b><span>Drag to look. Looking nudges the clock.</span></li>
+      <li class="for-touch"><b>Lunge button</b><span>Thrust with the blade. Where it lands is the score.</span></li>
       <li><b>Body 3. Limb 1.</b><span>Ring-out is 1 to whoever stayed in. Tag the head and you are disqualified from the round.</span></li>
       <li><b>Format</b><span>First to 3 points wins the round, or the leader after 3 minutes. Best of 3 rounds.</span></li>
     </ul>
@@ -105,7 +132,7 @@
       <button class="btn" id="start" type="button">Start the bout</button>
       <a class="btn btn--line" href="/rules.html">Read the rulebook</a>
     </div>
-    <p class="note" id="o-note">// Mock-up. Thermal render, not a recording. Needs a keyboard and mouse.</p>
+    <p class="note" id="o-note">// Mock-up. Thermal render, not a recording.</p>
   </div>
 </div>
 
