@@ -1,11 +1,11 @@
 // Automated playtests for play.html. Needs Playwright and the site served on localhost:8765.
-// node tools/playtest.js 20 results.json   (20 matches per play style), then: python3 tools/playtest_report.py results.json
+// node tools/playtest.js 20 results.json '{"level":"easy"}'   (20 matches per play style; level is easy or regular), then: python3 tools/playtest_report.py results.json
 const { chromium } = require('playwright');
 const fs = require('fs');
 const PER = +(process.argv[2] || 20);
 
 function harness([PER, OVR]) {
-  const T = window.__tkf; Object.assign(T.TUNE, OVR || {});
+  const T = window.__tkf; T.setLevel((OVR && OVR.level) || 'regular'); Object.assign(T.TUNE, OVR || {});
   const { G, P, R, keys, RING, EYE } = T;
   let seed = 20261225;
   Math.random = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

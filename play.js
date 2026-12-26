@@ -9,14 +9,31 @@ const EYE = 1.62;
 const REACH = 1.9;         // player lunge reach
 const ROUND_TIME = 180;    // seconds of bout time per round, from the rulebook
 // Rival tuning. Checked with tools/playtest.js.
-const TUNE = {
-  want: 2.3, press: 2.5, strafe: 1.0,        // preferred gap, chase speed, circling speed
-  range: 3.4, wind: 0.62, recover: 0.7, maxLunge: 2.2,
-  stuck: 0.3, spring: 2.6,                   // beat it is stuck after a miss, then how fast it backs out
-  readIn: 2.6, readOut: 3.0, stopHit: 0.6,   // how it reads a rush
-  quickWind: 0.2, quickRecover: 0.95, giveSpeed: 3.0,
-  lock: 0.22, lead: 0.5, feint: 0.25, reWind: 0.34, trackMin: 0.6, trackMax: 1.7   // how it deals with a sidestep
+const LEVELS = {
+  // First-timer: slower to close, a long clear tell, no tricks, and a long opening after a miss.
+  easy: {
+    want: 2.5, press: 1.7, strafe: 0.8,
+    range: 3.2, wind: 0.9, recover: 1.05, maxLunge: 1.8,
+    stuck: 0.6, spring: 1.8,
+    readIn: 2.6, readOut: 3.0, stopHit: 0.25,
+    quickWind: 0.3, quickRecover: 1.1, giveSpeed: 2.6,
+    lock: 0.3, lead: 0, feint: 0, reWind: 0.34, trackMin: 0.2, trackMax: 0.8,
+    wait: 0.9
+  },
+  // Regular: presses, reads a rush, feints and follows a sidestep.
+  regular: {
+    want: 2.3, press: 2.5, strafe: 1.0,        // preferred gap, chase speed, circling speed
+    range: 3.4, wind: 0.62, recover: 0.7, maxLunge: 2.2,
+    stuck: 0.3, spring: 2.6,                   // beat it is stuck after a miss, then how fast it backs out
+    readIn: 2.6, readOut: 3.0, stopHit: 0.6,   // how it reads a rush
+    quickWind: 0.2, quickRecover: 0.95, giveSpeed: 3.0,
+    lock: 0.22, lead: 0.5, feint: 0.25, reWind: 0.34, trackMin: 0.6, trackMax: 1.7,   // how it deals with a sidestep
+    wait: 0                                    // extra pause before each attack
+  }
 };
+const TUNE = Object.assign({}, LEVELS.easy);
+function setLevel(name) { if (LEVELS[name]) { Object.assign(TUNE, LEVELS[name]); TUNE.level = name; } }
+
 const IDLE = 0.035;        // time scale while standing still
 
 const $ = (id) => document.getElementById(id);
@@ -186,7 +203,7 @@ const G = { mode: 'menu', you: 0, rival: 0, round: 1, wonYou: 0, wonRival: 0, ts
 
 function resetPositions() {
   P.x = 0; P.z = 1.7; P.yaw = 0; P.pitch = -0.04; P.strike = 0; P.cool = 0.3;
-  R.x = 0; R.z = -1.7; R.state = 'circle'; R.t = 0; R.attack = 1.0 + Math.random() * 0.8; R.recoil = 0; R.pd = 3.4; R.read = false; R.quick = false; R.giveT = 0; R.lead = false; R.feint = false; R.pvx = 0; R.pvz = 0; R.ppx = P.x; R.ppz = P.z;
+  R.x = 0; R.z = -1.7; R.state = 'circle'; R.t = 0; R.attack = 1.0 + TUNE.wait + Math.random() * 0.8; R.recoil = 0; R.pd = 3.4; R.read = false; R.quick = false; R.giveT = 0; R.lead = false; R.feint = false; R.pvx = 0; R.pvz = 0; R.ppx = P.x; R.ppz = P.z;
   rival.parts.forEach((m) => { m.material.uniforms.uH.value = 0; });
 }
 function setMsg(big, small) {
@@ -280,6 +297,16 @@ function resume() {
 }
 
 // ---------------------------------------------------------------- input
+// difficulty: first-timer by default, remembered between visits
+(function levels() {
+  let saved = 'easy';
+  try { saved = localStorage.getItem('tkf-level') || 'easy'; } catch (e) { /* storage blocked */ }
+  setLevel(LEVELS[saved] ? saved : 'easy');
+  document.querySelectorAll('input[name="level"]').forEach((el) => {
+    el.checked = el.value === TUNE.level;
+    el.addEventListener('change', () => { if (!el.checked) return; setLevel(el.value); try { localStorage.setItem('tkf-level', el.value); } catch (e) { /* ignore */ } });
+  });
+})();
 ui.start.addEventListener('click', () => { if (G.paused) resume(); else startMatch(); });
 window.addEventListener('keydown', (e) => { keys.add(e.code); if (G.mode === 'play' && e.code === 'Space') { e.preventDefault(); strike(); } });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -411,7 +438,7 @@ function rivalStep(dt) {
       if (rr > RING - 0.8) { vx = -nz * R.side * TUNE.spring; vz = nx * R.side * TUNE.spring; const push = (rr - (RING - 0.8)) * 4; vx -= (R.x / rr) * push; vz -= (R.z / rr) * push; }
       R.x += vx * dt; R.z += vz * dt;
     }
-    if (R.t <= 0) { R.state = 'circle'; R.attack = 0.9 + Math.random() * 1.3; R.read = false; }
+    if (R.t <= 0) { R.state = 'circle'; R.attack = 0.9 + TUNE.wait + Math.random() * 1.3; R.read = false; }
   }
 }
 
@@ -517,4 +544,4 @@ resetPositions();
 requestAnimationFrame(tick);
 
 // For automated checks.
-window.__tkf = { G, P, R, TUNE, keys, step, startMatch, strike, award, RING, REACH, EYE };
+window.__tkf = { G, P, R, TUNE, LEVELS, setLevel, keys, step, startMatch, strike, award, RING, REACH, EYE };
