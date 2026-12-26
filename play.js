@@ -44,6 +44,84 @@ const ui = {
   flash: $('flash'), zones: $('zones')
 };
 
+// ---------------------------------------------------------------- sound
+// Every sound is synthesised with Web Audio, so there are no audio files to load.
+const sfx = (function () {
+  let ctx = null, master = null, noiseBuf = null, hum = null, on = true;
+  try { on = localStorage.getItem('tkf-sound') !== 'off'; } catch (e) { /* storage blocked */ }
+  function init() {   // must run inside a tap or click
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = on ? 0.5 : 0; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // the room: a low hum that rises and opens up as time speeds up
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o1.type = 'sawtooth'; o2.type = 'sawtooth'; o1.frequency.value = 55; o2.frequency.value = 55.7;
+    f.type = 'lowpass'; f.frequency.value = 120; g.gain.value = 0;
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(master); o1.start(); o2.start();
+    hum = { o1, o2, f, g };
+  }
+  function env(g, t, peak, attack, decay) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  }
+  function tone(type, f0, f1, dur, peak, delay) {
+    if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+    env(g, t, peak, 0.008, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(kind, f0, f1, dur, peak, q, delay) {
+    if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0), n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = noiseBuf; n.loop = true; f.type = kind; f.Q.value = q || 1;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    env(g, t, peak, 0.01, dur); n.connect(f); f.connect(g); g.connect(master); n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.05);
+  }
+  // an electric crackle: a buzz chopped at mains-like rate, plus bright noise
+  function zap(dur, peak, pitch) {
+    if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * 0.45, t + dur);
+    lfo.type = 'square'; lfo.frequency.value = 58; lg.gain.value = peak * 0.5;
+    env(g, t, peak * 0.5, 0.004, dur); lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(master);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    noise('highpass', 3500, 1800, dur, peak * 0.6, 0.7);
+  }
+  const play = {
+    swish() { noise('bandpass', 2600, 500, 0.2, 0.5, 1.4); },
+    windup() { tone('sawtooth', 70, 190, 0.5, 0.12); },
+    commit() { tone('square', 660, 990, 0.09, 0.14); noise('highpass', 5000, 3000, 0.08, 0.2, 0.7); },
+    rivalLunge() { noise('bandpass', 1800, 320, 0.24, 0.6, 1.2); },
+    tagYou(body) { zap(body ? 0.5 : 0.22, body ? 0.55 : 0.4, body ? 300 : 420); tone('triangle', body ? 523 : 659, body ? 1047 : 880, 0.22, 0.25, 0.04); },
+    tagRival(body) { zap(body ? 0.6 : 0.3, body ? 0.6 : 0.45, body ? 150 : 210); tone('sine', 160, 45, body ? 0.45 : 0.25, 0.6); },
+    ring() { tone('square', 392, 392, 0.12, 0.22); tone('square', 294, 294, 0.2, 0.22, 0.14); },
+    dq() { tone('sawtooth', 147, 139, 0.7, 0.4); tone('sawtooth', 104, 98, 0.7, 0.4); },
+    bell() { tone('sine', 880, 880, 0.9, 0.3); tone('sine', 1320, 1320, 0.6, 0.15); tone('sine', 2217, 2217, 0.3, 0.07); },
+    time() { tone('square', 440, 440, 0.16, 0.2); tone('square', 440, 440, 0.16, 0.2, 0.24); tone('square', 440, 440, 0.4, 0.2, 0.48); },
+    win() { [392, 523, 659, 784].forEach((f, i) => tone('triangle', f, f, 0.32, 0.3, i * 0.13)); },
+    lose() { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f, 0.36, 0.3, i * 0.16)); }
+  };
+  return {
+    init,
+    play(name, arg) { if (ctx && on && play[name]) { try { play[name](arg); } catch (e) { /* never let sound break play */ } } },
+    setHum(ts, live) {
+      if (!hum) return;
+      const t = ctx.currentTime, k = live ? Math.max(0, Math.min(1, ts)) : 0;
+      hum.g.gain.setTargetAtTime(live ? 0.05 + k * 0.1 : 0, t, 0.08);
+      hum.f.frequency.setTargetAtTime(110 + k * 520, t, 0.08);
+      hum.o1.frequency.setTargetAtTime(48 + k * 20, t, 0.08); hum.o2.frequency.setTargetAtTime(48.6 + k * 20.4, t, 0.08);
+    },
+    get on() { return on; },
+    set(v) {
+      on = !!v; try { localStorage.setItem('tkf-sound', on ? 'on' : 'off'); } catch (e) { /* ignore */ }
+      if (master) master.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, 0.03);
+    }
+  };
+})();
+
 // ---------------------------------------------------------------- renderer
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(1);
@@ -237,6 +315,7 @@ function award(who, zone, pts, dq) {
   if (G.mode !== 'play') return;
   G.mode = 'point'; G.hold = 1.5;
   if (G.onPoint) G.onPoint(who, zone, pts, !!dq);
+  if (!G.manual) sfx.play(dq ? 'dq' : zone === 'ring' ? 'ring' : who === 'you' ? 'tagYou' : 'tagRival', zone === 'body');
   if (dq) {
     G.rival = 3; markZone('head', true);
     setMsg('Disqualified.', 'Head contact. The round goes to your rival.');
@@ -252,6 +331,7 @@ function award(who, zone, pts, dq) {
 }
 // The round clock ran out: the leader takes it. Level means the next tag decides.
 function timeUp() {
+  if (!G.manual) sfx.play('time');
   if (G.you === G.rival) {
     G.sudden = true; G.mode = 'point'; G.hold = 1.5; G.nextIsPlay = true;
     setMsg('Time.', 'Level on points. The next tag takes the round.');
@@ -271,6 +351,7 @@ function afterPoint() {
     G.round++; G.you = 0; G.rival = 0;
     G.mode = 'point'; G.hold = 1.3; hud(); resetPositions(); markZone(null);
     setMsg('Round ' + G.round + '.', 'Blade check. Salute. Return to center.');
+    sfx.play('bell');
     G.nextIsPlay = true;
     return;
   }
@@ -279,6 +360,7 @@ function afterPoint() {
 function endMatch() {
   G.mode = 'menu';
   const won = G.wonYou === 2;
+  if (!G.manual) sfx.play(won ? 'win' : 'lose');
   ui.title.innerHTML = won ? 'You take <span>the bout.</span>' : 'Your rival takes <span>the bout.</span>';
   ui.lead.textContent = (won ? 'Rounds ' + G.wonYou + ' to ' + G.wonRival + '. ' : 'Rounds ' + G.wonRival + ' to ' + G.wonYou + '. ') + 'The real thing has a referee, a crowd and a blade in your hand.';
   ui.start.textContent = 'Fight again';
@@ -294,9 +376,11 @@ function startMatch() {
   ui.over.hidden = true; ui.hud.hidden = false;
   G.mode = 'point'; G.hold = 1.3; G.nextIsPlay = true;
   setMsg('Round 1.', 'Blade check. Salute.');
+  sfx.init(); sfx.play('bell');
   if (canvas.requestPointerLock && !touch.on) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no lock: mouse still looks */ } }
 }
 function resume() {
+  sfx.init();
   ui.over.hidden = true; ui.hud.hidden = false; G.mode = G.paused || 'play'; G.paused = null;
   if (canvas.requestPointerLock && !touch.on) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } }
 }
@@ -312,6 +396,12 @@ function resume() {
     el.addEventListener('change', () => { if (!el.checked) return; setLevel(el.value); try { localStorage.setItem('tkf-level', el.value); } catch (e) { /* ignore */ } });
   });
 })();
+// sound toggle: button on the start and pause screen, or the M key
+const soundBtn = $('sound');
+function showSound() { soundBtn.textContent = sfx.on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(sfx.on)); }
+soundBtn.addEventListener('click', () => { sfx.init(); sfx.set(!sfx.on); showSound(); if (sfx.on) sfx.play('commit'); });
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat) { sfx.set(!sfx.on); showSound(); } });
+showSound();
 ui.start.addEventListener('click', () => { if (G.paused) resume(); else startMatch(); });
 window.addEventListener('keydown', (e) => { keys.add(e.code); if (G.mode === 'play' && e.code === 'Space') { e.preventDefault(); strike(); } });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -395,8 +485,10 @@ if (window.matchMedia('(pointer: coarse)').matches) useTouch();
 function strike() {
   if (P.cool > 0 || P.strike > 0) return;
   P.strike = 0.3; P.cool = 0.62; P.hitDone = false;
+  if (!G.manual) sfx.play('swish');
 }
 
+const snd = { state: 'circle', committed: false };
 const ray = new THREE.Raycaster();
 function resolveStrike() {
   rival.root.updateMatrixWorld(true);
@@ -522,7 +614,15 @@ function poseRival(dt) {
 let last = performance.now();
 function tick(now) {
   const real = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!G.manual) step(real);   // playtests drive step() themselves
+  if (!G.manual) {
+    step(real);   // playtests drive step() themselves
+    // rival tells, heard as well as seen
+    const live = G.mode === 'play', committed = R.state === 'windup' && R.t <= (R.quick ? 0.08 : TUNE.lock);
+    if (live && R.state !== snd.state) { if (R.state === 'windup') sfx.play('windup'); else if (R.state === 'lunge') sfx.play('rivalLunge'); }
+    if (live && committed && !snd.committed) sfx.play('commit');
+    snd.state = R.state; snd.committed = committed;
+    sfx.setHum(G.ts, live || G.mode === 'point');
+  }
   if (Math.ceil(G.left) !== G.shown) hud();
   postMat.uniforms.uTime.value = (now % 1000) / 10;
   ui.fill.style.width = Math.round(Math.max(0.04, G.ts) * 100) + '%';
@@ -607,4 +707,4 @@ resetPositions();
 requestAnimationFrame(tick);
 
 // For automated checks.
-window.__tkf = { G, P, R, TUNE, touch, pause, LEVELS, setLevel, keys, step, startMatch, strike, award, RING, REACH, EYE };
+window.__tkf = { G, P, R, TUNE, sfx, touch, pause, LEVELS, setLevel, keys, step, startMatch, strike, award, RING, REACH, EYE };
