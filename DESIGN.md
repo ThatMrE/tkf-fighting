@@ -321,7 +321,6 @@ One authored entrance only: hero copy wipes up into place (clip from the bottom,
 - **Do** keep the nav in ramp order: The Sport, Rules, Equipment, Events, Standings, Enter the Circle.
 - **Do** place mascot art only on the cold ground, with the lighten blend.
 - **Do** respect reduced motion: still feeds, no ticker scroll, no demo exchange, no entrance.
-- **Do** mirror any change to shared tokens, buttons or the renderer into `coming-soon.html`, which carries its own inline copy of both because every route is redirected to it.
 - **Do** keep the owner's copy and voice as written; the system styles the words, it does not rewrite them.
 
 ### Don't:

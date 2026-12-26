@@ -363,7 +363,7 @@
       {
         "name": "settle",
         "value": "0.9s, clip-path inset(0 0 100% 0) and translateY(18px) to rest, children staggered 0.08s",
-        "purpose": "The single authored entrance, on hero and coming-soon copy only."
+        "purpose": "The single authored entrance, on hero copy only."
       },
       {
         "name": "ticker",
@@ -382,7 +382,7 @@
       },
       {
         "name": "demo-exchange",
-        "value": "every 5.6s (5.2s on coming-soon)",
+        "value": "every 5.6s",
         "purpose": "Unprompted tag on the hero feed until the visitor interacts. Off under reduced motion."
       },
       {
@@ -400,7 +400,7 @@
       {
         "name": "split",
         "value": "820px",
-        "purpose": "Splits go single column; hero and coming-soon restack."
+        "purpose": "Splits go single column; hero restacks."
       },
       {
         "name": "log",
@@ -567,7 +567,6 @@
       "Do keep the nav in ramp order: The Sport, Rules, Equipment, Events, Standings, Enter the Circle.",
       "Do place mascot art only on the cold ground, with the lighten blend.",
       "Do respect reduced motion: still feeds, no ticker scroll, no demo exchange, no entrance.",
-      "Do mirror any change to shared tokens, buttons or the renderer into `coming-soon.html`, which carries its own inline copy of both because every route is redirected to it.",
       "Do keep the owner's copy and voice as written; the system styles the words, it does not rewrite them."
     ],
     "donts": [

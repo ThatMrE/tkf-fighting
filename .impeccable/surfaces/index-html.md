@@ -2,12 +2,12 @@
 version: 1
 slug: "index-html"
 primary_target: "index.html"
-related_targets: ["about.html","rules.html","equipment.html","events.html","standings.html","register.html","coming-soon.html","style.css","script.js"]
+related_targets: ["about.html","rules.html","equipment.html","events.html","standings.html","register.html","style.css","script.js"]
 ---
 
 # Surface brief: TKF website (all pages)
 
-Scope: index, about, rules, equipment, events, standings, register, coming-soon. Visitor mode: Persuade.
+Scope: index, about, rules, equipment, events, standings, register. Visitor mode: Persuade.
 
 Audience and job: first-timers in San Francisco, usually on a phone at night, arriving from a friend's link. They must understand the sport in one screen, believe it is safe and structured, and join the notify list. No next event is scheduled, so the notify list is the only primary action.
 

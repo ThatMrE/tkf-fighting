@@ -161,6 +161,10 @@
   </div>
 </footer>
 <script src="thermal.js" defer></script>
+<!-- Static copy of the popup form so Netlify registers it at deploy. The live one is built in script.js. -->
+<form name="tkf-signup" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
+  <input type="email" name="email"><input type="text" name="company"><input type="text" name="page">
+</form>
 <script src="script.js" defer></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ Success: a first-time visitor knows what TKF is, believes it is safe and structu
 - Events are club nights at Frontier Tower, San Francisco: open ring at 6:30pm (anyone can step up), then a first-come-first-served mini tournament at 7:30pm.
 - Registration happens on Luma. The site's own form collects name, email, competition class and weight division for the notify list.
 - Blades, eye protection and gloves are provided. Fighters bring close-fitting clothing (natural fibers preferred) and closed-toed shoes.
-- Hosted as a static site on Netlify. Every route currently serves `coming-soon.html` through a forced redirect in `netlify.toml`.
+- Hosted as a static site on Netlify. The full site is live; an email signup popup (`tkf-signup` Netlify form) collects addresses for event news.
 
 ## Capabilities and Constraints
 
@@ -36,7 +36,7 @@ Success: a first-time visitor knows what TKF is, believes it is safe and structu
 - Rules of record: body tag 3 points, limb 1, ring-out 1, yield 1, head or neck contact is a disqualification. First to 3 points wins a round, best of 3 rounds, 3 minutes per round maximum.
 - Classes: Amateur (open, walk-in), Professional (qualifying), Exhibition (invitation). Weight divisions: Lightweight under 150 lbs, Middleweight 150 to 200, Heavyweight 200 and up.
 - **No next event is scheduled** (confirmed December 2026). Club Nights #001 (Mar 16, 2026), #002 (Apr 9, 2026) and #003 (Apr 25, 2026) are history. The primary action is getting on the notify list until a date exists.
-- Undecided: the next event date, whether Season 01 is closed, and when the coming-soon gate comes down.
+- Undecided: the next event date and whether Season 01 is closed.
 
 ## Brand Commitments
 
