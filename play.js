@@ -228,6 +228,27 @@ window.addEventListener('resize', resize);
 // ---------------------------------------------------------------- figures
 function capsule(r, len) { return new THREE.CapsuleGeometry(r, len, 4, 10); }
 
+// The TKF blade as game art: tip along -Z, cutting side down (-Y), guard at the origin.
+// Cold parts are the grip and spine panel, the steel is cool, and the live edge runs hot.
+function makeBlade() {
+  const g = new THREE.Group();
+  const add = (geo, temp, x, y, z) => { const m = new THREE.Mesh(geo, heatMat(temp)); m.position.set(x, y, z); g.add(m); return m; };
+  // steel: one flat profile, straight spine, belly sweeping up to a rounded tip
+  const p = new THREE.Shape();
+  p.moveTo(0, 0.022); p.lineTo(0.3, 0.022); p.quadraticCurveTo(0.345, 0.02, 0.35, 0.004);
+  p.quadraticCurveTo(0.335, -0.02, 0.27, -0.024); p.lineTo(0, -0.024); p.lineTo(0, 0.022);
+  const steelGeo = new THREE.ExtrudeGeometry(p, { depth: 0.006, bevelEnabled: false, curveSegments: 6 });
+  steelGeo.translate(0, 0, -0.003); steelGeo.rotateY(Math.PI / 2);   // profile x -> -Z
+  add(steelGeo, 0.44, 0, 0, 0);
+  add(new THREE.BoxGeometry(0.014, 0.026, 0.235), 0.24, 0, 0.012, -0.12);              // dark spine panel
+  const edge = add(new THREE.BoxGeometry(0.009, 0.007, 0.27), 0.86, 0, -0.025, -0.135); // live edge
+  add(new THREE.BoxGeometry(0.02, 0.118, 0.022), 0.26, 0, -0.004, 0.011);              // crossguard
+  const grip = add(new THREE.BoxGeometry(0.03, 0.046, 0.15), 0.28, 0, -0.004, 0.097);
+  add(new THREE.BoxGeometry(0.032, 0.058, 0.03), 0.28, 0, -0.008, 0.172);              // flared butt
+  add(new THREE.BoxGeometry(0.016, 0.03, 0.02), 0.5, 0, -0.04, 0.036);                 // trigger
+  return { group: g, edge, grip };
+}
+
 function buildRival() {
   const root = new THREE.Group();
   const parts = [];
@@ -256,9 +277,11 @@ function buildRival() {
   const upper = part(capsule(0.062, 0.24), 0.72, 'limb', arm, 0, -0.17, 0);
   const fore = part(capsule(0.052, 0.26), 0.66, 'limb', arm, 0, -0.48, 0);
   part(new THREE.SphereGeometry(0.06, 10, 8), 0.7, 'limb', arm, 0, -0.66, 0);
-  const blade = part(new THREE.BoxGeometry(0.035, 0.36, 0.012), 0.42, null, arm, 0, -0.9, 0);
-  const edge = part(new THREE.BoxGeometry(0.008, 0.34, 0.016), 0.8, null, arm, 0.02, -0.9, 0);
-  return { root, parts, arm, upper, fore, blade, edge };
+  const held = makeBlade();
+  held.group.rotation.x = -Math.PI / 2;   // tip along the arm, cutting side toward the player
+  held.group.position.set(0, -0.8, 0.004);
+  arm.add(held.group);
+  return { root, parts, arm, upper, fore, blade: held.group, edge: held.edge };
 }
 const rival = buildRival();
 rival.root.rotation.order = 'YXZ';
@@ -269,10 +292,10 @@ const hand = new THREE.Group();
 hand.position.set(0.3, -0.3, -0.5);
 camera.add(hand);
 (function buildHand() {
-  const grip = new THREE.Mesh(capsule(0.03, 0.12), heatMat(0.8)); grip.rotation.x = Math.PI / 2; grip.position.z = 0.05; hand.add(grip);
-  const fist = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), heatMat(0.74)); fist.position.set(0.01, -0.02, 0.07); hand.add(fist);
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.04, 0.36), heatMat(0.42)); blade.position.z = -0.22; hand.add(blade);
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.008, 0.34), heatMat(0.86)); edge.position.set(0, -0.022, -0.22); hand.add(edge);
+  hand.add(makeBlade().group);
+  // the fist wraps the grip, with a thumb over the top
+  const fist = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), heatMat(0.78)); fist.scale.set(1, 1.05, 1.5); fist.position.set(0.012, -0.012, 0.1); hand.add(fist);
+  const wrist = new THREE.Mesh(capsule(0.036, 0.2), heatMat(0.7)); wrist.rotation.x = Math.PI / 2.4; wrist.position.set(0.02, -0.07, 0.27); hand.add(wrist);
   hand.rotation.set(0.12, 0.2, 0);
 })();
 
