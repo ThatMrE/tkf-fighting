@@ -3,3 +3,5 @@
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/hook.cache.json
+.claude/skills/harness/
+.claude/skills/other-models/
